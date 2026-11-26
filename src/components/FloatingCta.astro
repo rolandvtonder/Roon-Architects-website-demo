@@ -1,0 +1,41 @@
+---
+/**
+ * The corner box (UPDRAFT's "Join the club"): always one tap from a
+ * conversation with Alvin. It steps aside while the footer — which carries
+ * the same actions — is on screen.
+ */
+import Icon from './Icon.astro';
+import { whatsappLink } from '../data/site';
+import type { Lang } from '../i18n/routes';
+import { UI } from '../i18n/ui';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+---
+<a class="float-cta label label-strong" data-float-cta href={whatsappLink(UI.waText[lang])} target="_blank" rel="noopener">
+  <Icon name="whatsapp" size={18} />
+  <span>{lang === 'en' ? <>Start a <em>project</em></> : <>Begin ’n <em>projek</em></>}</span>
+</a>
+<style>
+  .float-cta {
+    position: fixed;
+    right: clamp(1rem, 2vw, 2rem);
+    bottom: clamp(1rem, 2vw, 1.75rem);
+    z-index: 54;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 52px;
+    padding: 0 1.5rem;
+    background: #fff;
+    color: var(--color-ink);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.6);
+    transition: background-color 0.4s, transform 0.5s var(--ease-silk), opacity 0.4s;
+  }
+  .float-cta em { font-family: var(--font-serif); font-style: italic; text-transform: none; font-size: 1.05rem; letter-spacing: 0; font-variation-settings: normal; }
+  .float-cta:hover { background: var(--color-mist); }
+  .float-cta:global(.is-away) { transform: translateY(160%); opacity: 0; pointer-events: none; }
+  :global(html.menu-open) .float-cta { transform: translateY(160%); opacity: 0; }
+  @media (max-width: 480px) {
+    .float-cta { padding: 0 1.1rem; }
+  }
+</style>

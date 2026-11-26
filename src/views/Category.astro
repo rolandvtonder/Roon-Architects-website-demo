@@ -1,0 +1,112 @@
+---
+/** A category page: Residential, Sports & Leisure, or Commercial & Institutional. */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import ProjectEntry from '../components/ProjectEntry.astro';
+import Icon from '../components/Icon.astro';
+import { byCategory, type Category } from '../data/projects';
+import { SITE_URL, withBase } from '../data/site';
+import { photo, type ImageKey } from '../data/images';
+import { href, ROUTES, type Lang, type RouteKey } from '../i18n/routes';
+import { LABEL } from '../i18n/ui';
+
+interface Props { lang: Lang; cat: Category; }
+const { lang, cat } = Astro.props;
+const route: RouteKey = cat;
+const list = byCategory(cat);
+
+const hero: Record<Category, { image: ImageKey; lines: { en: { t: string; i?: boolean }[]; af: { t: string; i?: boolean }[] }; lede: { en: string; af: string }; position?: string }> = {
+  residential: {
+    image: 'huis-braak-exterior',
+    lines: { en: [{ t: 'Houses' }, { t: '& villages', i: true }], af: [{ t: 'Huise' }, { t: '& dorpe', i: true }] },
+    lede: {
+      en: 'Homes from Pretoria to the Garden Route and the West Coast — whitewash and thatch in Paternoster, steel and stone in Stellenbosch, brick and garden courtyards in the north.',
+      af: 'Huise van Pretoria tot die Tuinroete en die Weskus — witkalk en grasdak in Paternoster, staal en klip in Stellenbosch, baksteen en tuinbinnehowe in die noorde.',
+    },
+  },
+  sports: {
+    image: 'royal-bafokeng-bowl',
+    lines: { en: [{ t: 'Sports' }, { t: '& leisure', i: true }], af: [{ t: 'Sport' }, { t: '& ontspanning', i: true }] },
+    lede: {
+      en: 'The Royal Bafokeng Sports Palace: from a pavilion beside a soccer field to a 40 000-seat stadium, two awards, and a 2010 FIFA World Cup venue.',
+      af: 'Die Royal Bafokeng-sportpaleis: van ’n paviljoen langs ’n sokkerveld tot ’n stadion met 40 000 sitplekke, twee toekennings en ’n 2010 FIFA Wêreldbeker-stadion.',
+    },
+  },
+  commercial: {
+    image: 'paternoster-brewery-exterior',
+    lines: { en: [{ t: 'Commerce' }, { t: '& institutions', i: true }], af: [{ t: 'Handel' }, { t: '& instellings', i: true }] },
+    lede: {
+      en: 'A brewery on the strandveld, a business centre for Jacobsbaai, a museum in Pretoria’s former Mint, and research laboratories — buildings for work and for the public.',
+      af: '’n Brouery in die strandveld, ’n besigheidsentrum vir Jacobsbaai, ’n museum in Pretoria se voormalige Munt, en navorsingslaboratoriums — geboue vir werk en vir die publiek.',
+    },
+  },
+};
+const h = hero[cat];
+const others = (['residential', 'sports', 'commercial'] as Category[]).filter((c) => c !== cat);
+const url = new URL(withBase(ROUTES[route][lang]), SITE_URL).href;
+
+const schema = [
+  {
+    '@type': 'ItemList',
+    '@id': `${url}#projects`,
+    name: LABEL[route][lang],
+    numberOfItems: list.length,
+    itemListElement: list.map((p, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      item: {
+        '@type': 'CreativeWork',
+        '@id': `${url}#${p.id}`,
+        url: `${url}#${p.id}`,
+        name: p.name[lang],
+        description: p.summary[lang],
+        dateCreated: p.year.match(/\d{4}/)![0],
+        locationCreated: { '@type': 'Place', name: p.place[lang] },
+        creator: { '@type': 'Organization', name: p.credit },
+        image: new URL(photo(p.images[0]).src.src, SITE_URL).href,
+        ...(p.awards ? { award: p.awards.map((a) => a[lang]) } : {}),
+      },
+    })),
+  },
+];
+---
+<Base lang={lang} route={route} ogImage={h.image} schema={schema} pageType="CollectionPage">
+  <PageHero lang={lang} route={route} image={h.image} lines={h.lines[lang]} lede={h.lede[lang]} index={`${list.length} ${lang === 'en' ? 'projects' : 'projekte'}`} />
+
+  <div class="paper">
+    <nav class="toc" aria-label={lang === 'en' ? 'Projects on this page' : 'Projekte op hierdie bladsy'}>
+      <ol>
+        {list.map((p, i) => (
+          <li><a href={`#${p.id}`}><span class="label">{String(i + 1).padStart(2, '0')}</span> {p.name[lang]} <span class="toc__y">{p.year}</span></a></li>
+        ))}
+      </ol>
+    </nav>
+    <div class="wrap">
+      {list.map((p, i) => <ProjectEntry project={p} lang={lang} n={i + 1} />)}
+    </div>
+    <aside class="more" aria-label={lang === 'en' ? 'More projects' : 'Meer projekte'}>
+      {others.map((c) => (
+        <a href={href(c, lang)} class="more__link">
+          <span class="label">{lang === 'en' ? 'Next' : 'Volgende'}</span>
+          <span class="display">{LABEL[c][lang]}</span>
+          <Icon name="arrow" size={22} />
+        </a>
+      ))}
+    </aside>
+  </div>
+</Base>
+<style>
+  .toc { max-width: 105rem; margin: 0 auto; padding: 2.5rem clamp(1.25rem, 5vw, 6rem) 0; }
+  .toc ol { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; }
+  .toc a { display: inline-flex; gap: 0.5rem; align-items: baseline; padding: 0.45rem 0; font-size: 0.9rem; color: rgb(11 22 29 / 0.75); }
+  .toc a:hover { color: var(--color-red); }
+  .toc .label { color: var(--color-red); }
+  .toc__y { font-size: 0.75rem; color: rgb(11 22 29 / 0.45); }
+  .wrap { max-width: 105rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 6rem); }
+  .more { display: grid; gap: 3px; background: var(--color-ink); }
+  @media (min-width: 768px) { .more { grid-template-columns: 1fr 1fr; } }
+  .more__link { display: grid; gap: 0.5rem; padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 5vw, 6rem); background: var(--color-ink-2); color: #fff; transition: background-color 0.3s; }
+  .more__link:hover { background: var(--color-atlantic); }
+  .more__link .label { color: var(--color-red-ink); }
+  .more__link .display { font-size: clamp(2rem, 4vw, 3.4rem); }
+</style>

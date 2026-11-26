@@ -1,0 +1,24 @@
+---
+import { href, PARENT, type Lang, type RouteKey } from '../i18n/routes';
+import { LABEL, UI } from '../i18n/ui';
+interface Props { lang: Lang; route: RouteKey; }
+const { lang, route } = Astro.props;
+const trail: RouteKey[] = [];
+for (let k: RouteKey | undefined = route; k; k = PARENT[k]) trail.unshift(k);
+---
+<nav aria-label={UI.breadcrumb[lang]} class="crumbs label">
+  <ol>
+    {trail.map((k, i) => (
+      <li>
+        {i < trail.length - 1 ? <a href={href(k, lang)}>{LABEL[k][lang]}</a> : <span aria-current="page">{LABEL[k][lang]}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<style>
+  .crumbs ol { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; }
+  .crumbs li { display: flex; align-items: center; gap: 0.6rem; color: rgb(255 255 255 / 0.85); }
+  .crumbs li + li::before { content: '/'; color: rgb(255 255 255 / 0.4); }
+  .crumbs a { display: inline-block; padding: 0.4rem 0; color: rgb(255 255 255 / 0.7); }
+  .crumbs a:hover { color: #fff; }
+</style>

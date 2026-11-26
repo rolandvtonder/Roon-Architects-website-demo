@@ -1,0 +1,43 @@
+---
+/**
+ * A photograph from the catalog as a responsive <img>: a WebP srcset (every
+ * current browser) at the
+ * widths the source can actually supply, intrinsic width/height (no layout
+ * shift), lazy unless it is the page's lead image, and alt text in the page's
+ * language unless the photo is purely decorative.
+ */
+import { Image } from 'astro:assets';
+import { photo, type ImageKey } from '../data/images';
+import type { Lang } from '../i18n/routes';
+
+interface Props {
+  k: ImageKey;
+  lang: Lang;
+  sizes: string;
+  class?: string;
+  pictureClass?: string;
+  priority?: boolean;
+  decorative?: boolean;
+  widths?: number[];
+  style?: string;
+}
+
+const { k, lang, sizes, priority = false, decorative = false, style } = Astro.props;
+const p = photo(k);
+const max = p.src.width;
+const wanted = Astro.props.widths ?? [480, 768, 1080, 1440, 1920, 2400];
+const widths = [...new Set([...wanted.filter((w) => w < max), Math.min(max, Math.max(...wanted))])];
+---
+<Image
+  src={p.src}
+  alt={decorative ? '' : p.alt[lang]}
+  widths={widths}
+  sizes={sizes}
+  format="webp"
+  quality={78}
+  loading={priority ? 'eager' : 'lazy'}
+  fetchpriority={priority ? 'high' : 'auto'}
+  decoding={priority ? 'sync' : 'async'}
+  class={Astro.props.class}
+  style={style}
+/>

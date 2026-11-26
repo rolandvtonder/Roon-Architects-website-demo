@@ -1,0 +1,37 @@
+---
+import '../styles/global.css';
+import Wordmark from '../components/Wordmark.astro';
+import { withBase } from '../data/site';
+---
+<!doctype html>
+<html lang="en-ZA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Page not found | Roon Architects</title>
+    <meta name="robots" content="noindex" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,300..700&family=Libre+Caslon+Condensed:ital,wght@0,400..600;1,400..600&family=Manrope:wght@300..700&display=swap" />
+  </head>
+  <body>
+    <main class="nf">
+      <a href={withBase('/')}><Wordmark /></a>
+      <h1 class="display">Lost at <em>sea</em> <span lang="af">· Verdwaal op <em>see</em></span></h1>
+      <p>That page isn’t here any more. <span lang="af">Daardie bladsy is nie meer hier nie.</span></p>
+      <div class="nf__btns">
+        <a class="btn btn-light" href={withBase('/')}>Home</a>
+        <a class="btn btn-ghost" href={withBase('/af/')}>Tuis</a>
+        <a class="btn btn-ghost" href={withBase('/projects/')}>Projects</a>
+      </div>
+    </main>
+    <style>
+      .nf { min-height: 100svh; display: grid; align-content: center; gap: 1.75rem; padding: 2rem clamp(1.25rem, 6vw, 6rem); background: radial-gradient(80% 80% at 80% 20%, #1b4656, #0b161d); }
+      .nf h1 { font-size: clamp(3rem, 9vw, 8rem); }
+      .nf h1 span { display: block; font-size: 0.45em; margin-top: 0.4em; color: rgb(255 255 255 / 0.7); }
+      .nf p { color: rgb(255 255 255 / 0.8); max-width: 36rem; }
+      .nf__btns { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+    </style>
+  </body>
+</html>

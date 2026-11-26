@@ -1,0 +1,149 @@
+---
+/**
+ * Footer (Marlin's structure): a CTA band with the WhatsApp and call actions
+ * on the right, a rule, the brand column beside three link columns, a legal
+ * bar, and the oversized wordmark fading into the panel — sized by
+ * measurement (data-fit), not by vw.
+ */
+import Icon from './Icon.astro';
+import Wordmark from './Wordmark.astro';
+import { business, mapsLink, whatsappLink } from '../data/site';
+import { href, other, type Lang, type RouteKey } from '../i18n/routes';
+import { LABEL, UI } from '../i18n/ui';
+
+interface Props { lang: Lang; route: RouteKey; }
+const { lang, route } = Astro.props;
+const year = new Date().getFullYear();
+const a = business.address;
+
+const columns: { head: string; links: RouteKey[] }[] = [
+  { head: lang === 'en' ? 'Projects' : 'Projekte', links: ['projects', 'residential', 'sports', 'commercial'] },
+  { head: lang === 'en' ? 'Practice' : 'Praktyk', links: ['about', 'services', 'journal', 'contact'] },
+];
+const alt = other(lang);
+---
+<footer class="footer">
+  <div class="footer__panel">
+    <div class="footer__cta">
+      <div class="footer__cta-copy">
+        <span class="footer__pill label">
+          <span class="footer__dot" aria-hidden="true"></span>
+          {lang === 'en' ? 'Paternoster · West Coast' : 'Paternoster · Weskus'}
+        </span>
+        <h2 class="display footer__h">
+          {lang === 'en' ? <>Let’s draw <em>your</em> place</> : <>Kom ons teken <em>u</em> plek</>}
+        </h2>
+        <p class="footer__lede">
+          {lang === 'en'
+            ? 'A new house, an alteration, or a building for your business — big or small, it starts with a conversation.'
+            : '’n Nuwe huis, ’n verandering, of ’n gebou vir u besigheid — groot of klein, dit begin met ’n gesprek.'}
+        </p>
+      </div>
+      <div class="footer__actions">
+        <a class="btn btn-red" href={whatsappLink(UI.waText[lang])} target="_blank" rel="noopener">
+          <Icon name="whatsapp" /> {UI.whatsapp[lang]}
+        </a>
+        <a class="btn btn-ghost" href={`tel:${business.phones.mobile.e164}`}>
+          <Icon name="phone" /> {business.phones.mobile.display}
+        </a>
+        <a class="btn btn-ghost" href={`tel:${business.phones.office.e164}`}>
+          <Icon name="phone" /> {UI.office[lang]} {business.phones.office.display}
+        </a>
+      </div>
+    </div>
+
+    <div class="footer__rule" aria-hidden="true"></div>
+
+    <div class="footer__cols">
+      <div class="footer__brand">
+        <Wordmark size="lg" />
+        <p>
+          {lang === 'en'
+            ? `Alvin Roon, architect. Designing with quality and within budget, from inception to completion, since ${business.founded}.`
+            : `Alvin Roon, argitek. Ontwerp met gehalte en binne begroting, van aanvang tot voltooiing, sedert ${business.founded}.`}
+        </p>
+      </div>
+      {columns.map((col) => (
+        <div class="footer__col">
+          <h3 class="label">{col.head}</h3>
+          <ul>
+            {col.links.map((k) => (
+              <li><a href={href(k, lang)}>{LABEL[k][lang]}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div class="footer__col">
+        <h3 class="label">{lang === 'en' ? 'Visit' : 'Besoek'}</h3>
+        <address>
+          <a href={mapsLink()} target="_blank" rel="noopener">
+            {a[lang].street}<br />{a[lang].suburb}, {a.locality}<br />{lang === 'en' ? a.region : a.regionAf}, {a.postalCode}
+          </a>
+          <span class="footer__postal">{business.postal[lang]}</span>
+        </address>
+        <a class="footer__fb" href={business.facebook} target="_blank" rel="noopener"><Icon name="facebook" size={16} /> Facebook</a>
+      </div>
+    </div>
+
+    <div class="footer__legal">
+      <span>© {year} {lang === 'en' ? business.name : business.nameAf}. {UI.rights[lang]}</span>
+      <a href={href(route, alt)} hreflang={alt} lang={alt}>{UI.switchTo[lang]}</a>
+    </div>
+
+    <div class="footer__mark" aria-hidden="true">
+      <span data-fit class="display">Roon</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { position: relative; z-index: 1; background: #071015; padding: 1.5rem clamp(0.75rem, 2vw, 1.5rem); }
+  .footer__panel {
+    max-width: 82rem;
+    margin: 0 auto;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    border-radius: 28px;
+    background: linear-gradient(180deg, rgb(20 36 45 / 0.9) 0%, rgb(11 22 29 / 0.9) 100%);
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1.25rem, 5vw, 3.5rem) 0;
+    overflow: hidden;
+  }
+  .footer__cta { display: flex; flex-wrap: wrap; gap: 2.5rem 3rem; align-items: flex-end; justify-content: space-between; }
+  .footer__cta-copy { flex: 1 1 26rem; }
+  .footer__pill {
+    display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.45rem 0.9rem;
+    border-radius: 999px; border: 1px solid rgb(255 255 255 / 0.16); color: rgb(255 255 255 / 0.8);
+  }
+  .footer__dot { width: 6px; height: 6px; border-radius: 50%; background: var(--color-red-ink); }
+  .footer__h { margin-top: 1.25rem; font-size: clamp(2.6rem, 6vw, 4.5rem); }
+  .footer__lede { margin-top: 1rem; max-width: 30rem; color: rgb(255 255 255 / 0.68); }
+  .footer__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; flex: 0 1 30rem; }
+  .footer__rule { height: 1px; background: rgb(255 255 255 / 0.1); margin: 3rem 0 2.5rem; }
+  .footer__cols { display: flex; flex-wrap: wrap; gap: 2.5rem 3rem; }
+  .footer__brand { flex: 1 1 20rem; }
+  .footer__brand p { margin-top: 1rem; max-width: 20rem; font-size: 0.875rem; color: rgb(255 255 255 / 0.6); }
+  .footer__col { flex: 0 1 11rem; }
+  .footer__col h3 { color: rgb(255 255 255 / 0.5); margin-bottom: 0.85rem; }
+  .footer__col li a, .footer__col address a { display: inline-block; padding: 0.3rem 0; font-size: 0.9rem; color: rgb(255 255 255 / 0.82); }
+  .footer__col a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+  .footer__col address { font-style: normal; line-height: 1.5; }
+  .footer__postal { display: block; margin-top: 0.6rem; font-size: 0.8rem; color: rgb(255 255 255 / 0.55); }
+  .footer__fb { display: inline-flex; align-items: center; gap: 0.5rem; margin-top: 0.75rem; min-height: 44px; font-size: 0.9rem; color: rgb(255 255 255 / 0.82); }
+  .footer__legal {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem;
+    margin-top: 2.5rem; padding: 1.25rem 0 1.5rem; border-top: 1px solid rgb(255 255 255 / 0.1);
+    font-size: 0.8rem; color: rgb(255 255 255 / 0.55);
+  }
+  .footer__legal a { color: rgb(255 255 255 / 0.75); min-height: 24px; }
+  .footer__legal a:hover { color: #fff; }
+  .footer__mark { text-align: center; line-height: 0.8; user-select: none; margin: 0 -0.02em -0.08em; }
+  .footer__mark span {
+    display: inline-block;
+    white-space: nowrap;
+    letter-spacing: 0.02em;
+    line-height: 0.82;
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.3) 0%, rgb(255 255 255 / 0.02) 85%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+</style>

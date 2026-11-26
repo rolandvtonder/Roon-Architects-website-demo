@@ -1,0 +1,59 @@
+---
+/** Selected work: four projects, alternating sides, photos wiping in. */
+import Img from '../Img.astro';
+import Icon from '../Icon.astro';
+import { projects } from '../../data/projects';
+import { href, type Lang } from '../../i18n/routes';
+import { UI } from '../../i18n/ui';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const order = ['royal-bafokeng-sports-palace', 'huis-braak', 'huis-hardekool', 'paternoster-brewery'];
+const list = order.map((id) => projects.find((p) => p.id === id)!);
+const route = { residential: 'residential', sports: 'sports', commercial: 'commercial' } as const;
+---
+<section class="feat" aria-labelledby="feat-h">
+  <header class="feat__head">
+    <p class="label feat__eyebrow">{lang === 'en' ? 'Selected work' : 'Geselekteerde werk'}</p>
+    <h2 id="feat-h" class="display feat__h">{lang === 'en' ? <>Four buildings, <em>four places</em></> : <>Vier geboue, <em>vier plekke</em></>}</h2>
+  </header>
+  <ol class="feat__list">
+    {list.map((p, i) => (
+      <li class:list={['feat__item', { flip: i % 2 === 1 }]}>
+        <a class="feat__media" href={`${href(route[p.category], lang)}#${p.id}`} tabindex="-1" aria-hidden="true" data-reveal="wipe">
+          <Img k={p.images[0]} lang={lang} sizes="(min-width: 1024px) 58vw, 100vw" decorative />
+        </a>
+        <div class="feat__text" data-reveal style="--d:.15s">
+          <span class="label feat__num">0{i + 1} — {p.place[lang]}, {p.year}</span>
+          <h3 class="display feat__name"><a href={`${href(route[p.category], lang)}#${p.id}`}>{p.name[lang]}</a></h3>
+          <p>{p.summary[lang]}</p>
+          {p.awards && <p class="label label-strong feat__award">{p.awards[0][lang]}</p>}
+          <a class="link-arrow label label-strong feat__more" href={`${href(route[p.category], lang)}#${p.id}`} aria-label={`${UI.viewProject[lang]}: ${p.name[lang]}`}>
+            {UI.viewProject[lang]} <Icon name="arrow" />
+          </a>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+<style>
+  .feat { background: var(--color-ink); padding: clamp(5rem, 10vw, 9rem) 0 clamp(4rem, 8vw, 7rem); }
+  .feat__head, .feat__list { max-width: 105rem; margin: 0 auto; padding-inline: clamp(1.25rem, 5vw, 6rem); }
+  .feat__eyebrow { color: var(--color-red-ink); }
+  .feat__h { margin-top: 0.75rem; font-size: clamp(2.6rem, 6vw, 5.6rem); }
+  .feat__list { display: grid; gap: clamp(4rem, 9vw, 8rem); margin-top: clamp(3rem, 6vw, 5rem); }
+  .feat__item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 4rem; align-items: center; }
+  @media (min-width: 1024px) {
+    .feat__item { grid-template-columns: 7fr 5fr; }
+    .feat__item.flip { grid-template-columns: 5fr 7fr; }
+    .feat__item.flip .feat__media { order: 2; }
+  }
+  .feat__media { display: block; border-radius: 22px; overflow: hidden; }
+  .feat__media :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 1.2s var(--ease-silk); }
+  .feat__item:hover .feat__media :global(img) { transform: scale(1.03); }
+  .feat__num { color: rgb(255 255 255 / 0.6); }
+  .feat__name { margin-top: 0.9rem; font-size: clamp(2.2rem, 4vw, 3.8rem); }
+  .feat__name a:hover { font-style: italic; }
+  .feat__text p { margin-top: 1.1rem; max-width: 30rem; color: rgb(255 255 255 / 0.78); }
+  .feat__award { color: var(--color-sand) !important; }
+  .feat__more { margin-top: 1.5rem; min-height: 44px; }
+</style>

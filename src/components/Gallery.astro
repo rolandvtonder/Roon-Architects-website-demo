@@ -1,0 +1,60 @@
+---
+/**
+ * A photo grid; each photo is a button that opens the lightbox at full size.
+ * `layout="masonry"` uses CSS columns so portrait and landscape mix freely.
+ */
+import { getImage } from 'astro:assets';
+import Img from './Img.astro';
+import Icon from './Icon.astro';
+import { photo, type ImageKey } from '../data/images';
+import type { Lang } from '../i18n/routes';
+import { UI } from '../i18n/ui';
+interface Props {
+  lang: Lang;
+  images: ImageKey[];
+  group: string;
+  layout?: 'masonry' | 'grid';
+  dark?: boolean;
+}
+const { lang, images, group, layout = 'masonry', dark = false } = Astro.props;
+const items = await Promise.all(
+  images.map(async (k) => {
+    const p = photo(k);
+    const big = await getImage({ src: p.src, width: Math.min(2000, p.src.width), format: 'webp', quality: 80 });
+    return { k, p, big };
+  }),
+);
+---
+<ul class:list={['gal', layout, { dark }]} role="list">
+  {items.map(({ k, p, big }) => (
+    <li>
+      <button
+        type="button"
+        class="gal__btn"
+        data-lb-group={group}
+        data-lb-src={big.src}
+        data-lb-w={big.attributes.width}
+        data-lb-h={big.attributes.height}
+        data-lb-alt={p.alt[lang]}
+        aria-label={`${UI.enlarge[lang]}: ${p.alt[lang]}`}
+      >
+        <Img k={k} lang={lang} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" widths={[480, 768, 1080]} decorative />
+        <span class="gal__zoom" aria-hidden="true"><Icon name="expand" size={16} /></span>
+      </button>
+    </li>
+  ))}
+</ul>
+<style>
+  .gal.masonry { column-count: 1; column-gap: 0.75rem; }
+  @media (min-width: 640px) { .gal.masonry { column-count: 2; } }
+  @media (min-width: 1024px) { .gal.masonry { column-count: 3; } }
+  .gal.masonry li { break-inside: avoid; margin-bottom: 0.75rem; }
+  .gal.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(16rem, 100%), 1fr)); gap: 0.75rem; }
+  .gal.grid :global(img) { aspect-ratio: 4 / 3; object-fit: cover; }
+  .gal__btn { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 14px; cursor: zoom-in; background: rgb(11 22 29 / 0.08); }
+  .dark .gal__btn { background: rgb(255 255 255 / 0.05); }
+  .gal__btn :global(img) { display: block; width: 100%; height: auto; transition: transform 0.8s var(--ease-silk); }
+  .gal__btn:hover :global(img) { transform: scale(1.04); }
+  .gal__zoom { position: absolute; right: 0.75rem; top: 0.75rem; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: rgb(255 255 255 / 0.85); color: var(--color-ink); opacity: 0; transition: opacity 0.3s; }
+  .gal__btn:hover .gal__zoom, .gal__btn:focus-visible .gal__zoom { opacity: 1; }
+</style>

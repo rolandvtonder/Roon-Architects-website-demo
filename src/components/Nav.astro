@@ -1,0 +1,144 @@
+---
+/**
+ * Top bar (Marlin): wordmark, centre links, language switch and the menu
+ * button over the photography. A gradient rather than a bar — a solid fill
+ * draws a hard seam across the image — and the same gradient masks the blur
+ * so it fades out with the tint.
+ */
+import Wordmark from './Wordmark.astro';
+import { href, other, type Lang, type RouteKey } from '../i18n/routes';
+import { NAV, UI } from '../i18n/ui';
+
+interface Props { lang: Lang; route: RouteKey; }
+const { lang, route } = Astro.props;
+const centre = NAV.filter((n) => n.key !== 'home');
+const isCurrent = (key: RouteKey) =>
+  key === route || (key === 'projects' && ['residential', 'sports', 'commercial'].includes(route));
+const alt = other(lang);
+---
+<header class="nav" data-nav>
+  <div class="nav__ground" aria-hidden="true"></div>
+  <a href={href('home', lang)} class="nav__brand" aria-label={lang === 'en' ? 'Roon Architects — home' : 'Roon Argitekte — tuis'}>
+    <Wordmark />
+  </a>
+  <nav class="nav__links" aria-label={UI.mainNav[lang]}>
+    <ul>
+      {centre.map((n) => (
+        <li>
+          <a href={href(n.key, lang)} class="label" aria-current={isCurrent(n.key) ? 'page' : undefined}>{n.label[lang]}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <div class="nav__actions">
+    <a href={href(route, alt)} hreflang={alt} lang={alt} class="nav__lang label" aria-label={UI.switchTo[lang]}>
+      <span aria-hidden="true"><span class:list={{ on: lang === 'en' }}>EN</span> / <span class:list={{ on: lang === 'af' }}>AF</span></span>
+    </a>
+    <button
+      type="button"
+      class="nav__menu label"
+      data-menu-toggle
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-open-label={UI.menu[lang]}
+      data-close-label={UI.close[lang]}
+    >
+      <span data-menu-label>{UI.menu[lang]}</span>
+      <span class="nav__plus" aria-hidden="true">+</span>
+    </button>
+  </div>
+</header>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 56;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.25rem clamp(1.25rem, 3vw, 2.5rem) 2.5rem;
+    pointer-events: none;
+  }
+  .nav > * { pointer-events: auto; }
+  .nav__ground {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgb(8 16 21 / 0.78) 0%, rgb(8 16 21 / 0.4) 50%, rgb(8 16 21 / 0) 100%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 45%, transparent 100%);
+    opacity: 0.7;
+    transition: opacity 0.4s;
+  }
+  .nav.is-scrolled .nav__ground { opacity: 1; }
+  :global(html.menu-open) .nav__ground { opacity: 0; }
+  :global(html.menu-open) .nav__links { opacity: 0; pointer-events: none; }
+  .nav__brand { color: #fff; position: relative; z-index: 2; }
+  /* The paper slab only reaches the wordmark when it is full width. */
+  @media (max-width: 576px) {
+    :global(html.menu-open) .nav__brand { color: var(--color-ink); }
+  }
+  .nav__links { flex: 1; display: flex; justify-content: center; transition: opacity 0.3s; }
+  .nav__links ul { display: flex; gap: clamp(1.25rem, 3vw, 3.25rem); }
+  .nav__links a {
+    position: relative;
+    display: inline-block;
+    padding: 0.75rem 0;
+    color: rgb(255 255 255 / 0.8);
+    transition: color 0.2s;
+  }
+  .nav__links a:hover { color: #fff; }
+  .nav__links a[aria-current='page'] { color: #fff; }
+  .nav__links a[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0.35rem;
+    width: 5px;
+    height: 5px;
+    margin-left: -2.5px;
+    border-radius: 50%;
+    background: var(--color-red-ink);
+  }
+  .nav__actions { display: flex; align-items: center; gap: 0.5rem; margin-left: auto; position: relative; z-index: 2; }
+  .nav__lang {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.9rem;
+    white-space: nowrap;
+    color: rgb(255 255 255 / 0.55);
+  }
+  .nav__lang .on { color: #fff; }
+  :global(html.menu-open) .nav__lang { color: rgb(11 22 29 / 0.5); }
+  :global(html.menu-open) .nav__lang .on { color: var(--color-ink); }
+  .nav__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 46px;
+    padding: 0 1.35rem;
+    color: #fff;
+    background: rgb(255 255 255 / 0.16);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    cursor: pointer;
+    transition: background-color 0.4s, color 0.4s;
+  }
+  .nav__menu:hover { background: rgb(255 255 255 / 0.26); }
+  :global(html.menu-open) .nav__menu { background: var(--color-ink); color: #fff; }
+  .nav__plus { font-size: 1.1rem; line-height: 1; transition: transform 0.5s var(--ease-silk); }
+  :global(html.menu-open) .nav__plus { transform: rotate(45deg); }
+  @media (max-width: 1023px) {
+    .nav__links { display: none; }
+  }
+  @media (max-width: 420px) {
+    .nav { gap: 0.75rem; }
+    .nav__lang { padding: 0 0.5rem; }
+    .nav__menu { padding: 0 1rem; }
+  }
+</style>

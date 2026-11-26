@@ -1,0 +1,138 @@
+---
+/**
+ * The full menu (UPDRAFT): three slabs — ink, Atlantic, whitewash — wipe in
+ * from the right one after another; the whitewash one stays and holds the
+ * items, which ripple like light on water when hovered. Behaviour lives in
+ * src/scripts/menu.ts.
+ */
+import Icon from './Icon.astro';
+import { business, whatsappLink } from '../data/site';
+import { href, type Lang, type RouteKey } from '../i18n/routes';
+import { LABEL, NAV, UI } from '../i18n/ui';
+
+interface Props { lang: Lang; route: RouteKey; }
+const { lang, route } = Astro.props;
+const items: RouteKey[] = [...NAV.map((n) => n.key)];
+const sub: RouteKey[] = ['residential', 'sports', 'commercial'];
+---
+<div id="site-menu" class="menu" data-menu aria-hidden="true" inert>
+  <svg class="menu__defs" aria-hidden="true" focusable="false">
+    <filter id="ripple" x="-5%" y="-30%" width="110%" height="160%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.06" numOctaves="2" seed="2" result="n" />
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G" />
+    </filter>
+  </svg>
+
+  <button type="button" class="menu__away" tabindex="-1" aria-label={UI.close[lang]} data-menu-close></button>
+
+  <div class="menu__slab menu__slab--ink" style="--k:0"></div>
+  <div class="menu__slab menu__slab--sea" style="--k:1"></div>
+  <nav class="menu__slab menu__slab--paper paper" style="--k:2" aria-label={UI.mainNav[lang]}>
+    <ul class="menu__list">
+      {items.map((key, i) => (
+        <li style={`--i:${i}`}>
+          <a href={href(key, lang)} class="menu__item display" data-menu-item aria-current={key === route ? 'page' : undefined}>
+            {LABEL[key][lang]}
+            <sup class="label">0{i + 1}</sup>
+          </a>
+          {key === 'projects' && (
+            <ul class="menu__sub">
+              {sub.map((s) => (
+                <li><a href={href(s, lang)} class="label" aria-current={s === route ? 'page' : undefined}>{LABEL[s][lang]}</a></li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    <div class="menu__foot">
+      <a class="btn btn-red" href={whatsappLink(UI.waText[lang])} target="_blank" rel="noopener">
+        <Icon name="whatsapp" /> {UI.whatsapp[lang]}
+      </a>
+      <dl class="menu__contacts">
+        <div>
+          <dt class="label">{UI.mobile[lang]}</dt>
+          <dd><a href={`tel:${business.phones.mobile.e164}`}>{business.phones.mobile.display}</a></dd>
+        </div>
+        <div>
+          <dt class="label">{UI.office[lang]}</dt>
+          <dd><a href={`tel:${business.phones.office.e164}`}>{business.phones.office.display}</a></dd>
+        </div>
+      </dl>
+      <a class="menu__social label" href={business.facebook} target="_blank" rel="noopener">
+        <Icon name="facebook" size={16} /> Facebook
+      </a>
+    </div>
+  </nav>
+</div>
+
+<style>
+  .menu { position: fixed; inset: 0; z-index: 55; pointer-events: none; }
+  .menu.is-open { pointer-events: auto; }
+  .menu__defs { position: absolute; width: 0; height: 0; }
+  .menu__away { position: absolute; inset: 0; cursor: default; background: rgb(6 12 16 / 0); transition: background-color 0.6s; }
+  .menu.is-open .menu__away { background: rgb(6 12 16 / 0.45); }
+
+  .menu__slab {
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: min(36rem, 100%);
+    transform: translateX(104%);
+    transition: transform 0.8s var(--ease-wipe);
+    /* Close: the reverse, faster. */
+    transition-delay: calc((2 - var(--k)) * 0.06s);
+  }
+  .menu.is-open .menu__slab { transform: translateX(0); transition-delay: calc(var(--k) * 0.09s); }
+  .menu__slab--ink { background: var(--color-ink); }
+  .menu__slab--sea { background: var(--color-sea); }
+  .menu__slab--paper {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    padding: 6.5rem clamp(1.5rem, 4vw, 3rem) 2rem;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .menu__list > li {
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: opacity 0.7s var(--ease-silk), transform 0.7s var(--ease-silk);
+  }
+  .menu.is-open .menu__list > li { opacity: 1; transform: none; transition-delay: calc(0.42s + var(--i) * 0.06s); }
+  .menu__item {
+    position: relative;
+    display: inline-block;
+    padding: 0.15rem 0;
+    font-size: clamp(2.2rem, 6vw, 3.4rem);
+    color: var(--color-ink);
+    transition: opacity 0.3s;
+  }
+  .menu__item[aria-current='page'] { font-style: italic; }
+  .menu__item sup { position: absolute; top: 0.5rem; right: -2rem; font-size: 0.6rem; color: rgb(11 22 29 / 0.45); letter-spacing: 0.04em; }
+  :global(.has-hover) .menu__item:not(:global(.is-hover)) { opacity: 0.35; }
+  .menu__sub { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0.1rem 0 0.6rem; }
+  .menu__sub a { display: inline-block; padding: 0.5rem 0; color: rgb(11 22 29 / 0.7); }
+  .menu__sub a:hover, .menu__sub a[aria-current='page'] { color: var(--color-red); }
+
+  .menu__foot {
+    display: grid;
+    gap: 1.25rem;
+    opacity: 0;
+    transition: opacity 0.7s;
+  }
+  .menu.is-open .menu__foot { opacity: 1; transition-delay: 0.7s; }
+  .menu__foot .btn { justify-self: start; }
+  .menu__contacts { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; }
+  .menu__contacts dt { color: rgb(11 22 29 / 0.55); }
+  .menu__contacts dd a { font-family: var(--font-serif); font-size: 1.5rem; color: var(--color-ink); }
+  .menu__contacts dd a:hover { color: var(--color-red); }
+  .menu__social { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; color: rgb(11 22 29 / 0.75); justify-self: start; }
+  .menu__social:hover { color: var(--color-red); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .menu__slab, .menu__list > li, .menu__foot, .menu__away { transition-duration: 0.01s !important; transition-delay: 0s !important; }
+  }
+</style>

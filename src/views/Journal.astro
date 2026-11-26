@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Gallery from '../components/Gallery.astro';
+import Icon from '../components/Icon.astro';
+import { journal } from '../data/journal';
+import { projects } from '../data/projects';
+import { business, SITE_URL } from '../data/site';
+import { photo } from '../data/images';
+import { href, type Lang } from '../i18n/routes';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const route = { residential: 'residential', sports: 'sports', commercial: 'commercial' } as const;
+const url = new URL(href('journal', lang), SITE_URL).href;
+const schema = journal.map((j) => ({
+  '@type': 'ImageGallery',
+  '@id': `${url}#${j.id}`,
+  name: j.title[lang],
+  description: j.intro[lang],
+  locationCreated: { '@type': 'Place', name: j.place[lang] },
+  image: j.images.slice(0, 8).map((k) => ({ '@type': 'ImageObject', contentUrl: new URL(photo(k).src.src, SITE_URL).href, caption: photo(k).alt[lang] })),
+}));
+---
+<Base lang={lang} route="journal" ogImage="huis-hardekool-site-steel" schema={schema} pageType="CollectionPage">
+  <PageHero
+    lang={lang}
+    route="journal"
+    image="huis-hardekool-site-panorama"
+    lines={en ? [{ t: 'On site,' }, { t: 'in the dust', i: true }] : [{ t: 'Op die terrein,' }, { t: 'in die stof', i: true }]}
+    lede={en
+      ? 'Architecture is finished on site. These are the build photos from the practice’s Facebook page — foundations, steel, stone and the day the client moves in.'
+      : 'Argitektuur word op die terrein voltooi. Dit is die bou-foto’s van die praktyk se Facebook-blad — fondasies, staal, klip en die dag wat die kliënt intrek.'}
+  />
+  <nav class="jnav" aria-label={en ? 'Journal entries' : 'Joernaalinskrywings'}>
+    <ol>
+      {journal.map((j, i) => (
+        <li><a href={`#${j.id}`}><span class="label">0{i + 1}</span> {j.title[lang].split(' — ')[0]}</a></li>
+      ))}
+    </ol>
+  </nav>
+  {journal.map((j, i) => {
+    const p = j.projectId ? projects.find((x) => x.id === j.projectId) : undefined;
+    return (
+      <section id={j.id} class="jr" aria-labelledby={`${j.id}-h`}>
+        <header class="jr__head" data-reveal>
+          <span class="label jr__meta">0{i + 1} · {j.place[lang]} · {j.period} · {j.images.length} {en ? 'photos' : 'foto’s'}</span>
+          <h2 id={`${j.id}-h`} class="display jr__h">{j.title[lang]}</h2>
+          <p>{j.intro[lang]}</p>
+          {p && (
+            <a class="link-arrow label label-strong jr__link" href={`${href(route[p.category], lang)}#${p.id}`}>
+              {en ? 'See the finished project' : 'Sien die voltooide projek'} <Icon name="arrow" />
+            </a>
+          )}
+        </header>
+        <Gallery lang={lang} images={j.images} group={j.id} dark />
+      </section>
+    );
+  })}
+  <section class="jfb">
+    <p class="display jfb__h">{en ? <>More on <em>Facebook</em></> : <>Meer op <em>Facebook</em></>}</p>
+    <a class="btn btn-light" href={business.facebook} target="_blank" rel="noopener"><Icon name="facebook" /> {en ? 'Follow Roon Architects' : 'Volg Roon Argitekte'}</a>
+  </section>
+</Base>
+<style>
+  .jnav { max-width: 105rem; margin: 0 auto; padding: 2.5rem clamp(1.25rem, 5vw, 6rem) 0; }
+  .jnav ol { display: flex; flex-wrap: wrap; gap: 0.25rem 2rem; }
+  .jnav a { display: inline-flex; gap: 0.5rem; padding: 0.45rem 0; color: rgb(255 255 255 / 0.75); font-size: 0.9rem; }
+  .jnav a:hover { color: #fff; }
+  .jnav .label { color: var(--color-red-ink); }
+  .jr { max-width: 105rem; margin: 0 auto; padding: clamp(3.5rem, 8vw, 7rem) clamp(1.25rem, 5vw, 6rem) 0; scroll-margin-top: 5rem; }
+  .jr__head { max-width: 46rem; margin-bottom: 2.5rem; }
+  .jr__meta { color: rgb(255 255 255 / 0.6); }
+  .jr__h { margin-top: 0.75rem; font-size: clamp(2.2rem, 4.6vw, 4.2rem); }
+  .jr__head p { margin-top: 1.1rem; color: rgb(255 255 255 / 0.78); }
+  .jr__link { margin-top: 1.25rem; min-height: 44px; }
+  .jfb { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; max-width: 105rem; margin: 0 auto; padding: clamp(4rem, 8vw, 7rem) clamp(1.25rem, 5vw, 6rem); }
+  .jfb__h { font-size: clamp(2.2rem, 5vw, 4.4rem); }
+</style>

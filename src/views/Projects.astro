@@ -1,0 +1,71 @@
+---
+/** The projects index: every project, grouped by category, linking to its entry. */
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import { byCategory, type Category } from '../data/projects';
+import { href, type Lang } from '../i18n/routes';
+import { LABEL } from '../i18n/ui';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const cats: { cat: Category; intro: { en: string; af: string } }[] = [
+  { cat: 'residential', intro: { en: 'Family homes, holiday houses, villages and a retirement village.', af: 'Gesinshuise, vakansiehuise, dorpe en ’n aftree-oord.' } },
+  { cat: 'sports', intro: { en: 'A stadium that grew from a pavilion — and grew again for the World Cup.', af: '’n Stadion wat uit ’n paviljoen gegroei het — en weer gegroei het vir die Wêreldbeker.' } },
+  { cat: 'commercial', intro: { en: 'Places of work, research, culture and a good beer.', af: 'Plekke vir werk, navorsing, kultuur en ’n goeie bier.' } },
+];
+---
+<Base lang={lang} route="projects" ogImage="royal-bafokeng-2010-canopy" pageType="CollectionPage">
+  <PageHero
+    lang={lang}
+    route="projects"
+    image="royal-bafokeng-2010-canopy"
+    lines={lang === 'en' ? [{ t: 'Four decades,' }, { t: 'one drawing board', i: true }] : [{ t: 'Vier dekades,' }, { t: 'een tekenbord', i: true }]}
+    lede={lang === 'en'
+      ? 'From the first houses of 1981 to the Paternoster Brewery — work designed under Alvin Roon Argitek, Roon en Henkel, Waterston Weyer Roon and today Roon Argitekte.'
+      : 'Van die eerste huise van 1981 tot die Paternoster-brouery — werk ontwerp onder Alvin Roon Argitek, Roon en Henkel, Waterston Weyer Roon en vandag Roon Argitekte.'}
+  />
+  <div class="paper">
+    {cats.map(({ cat, intro }, ci) => {
+      const list = byCategory(cat);
+      return (
+        <section class="cat" aria-labelledby={`cat-${cat}`}>
+          <header class="cat__head">
+            <span class="label cat__n">0{ci + 1}</span>
+            <h2 id={`cat-${cat}`} class="display cat__h"><a href={href(cat, lang)}>{LABEL[cat][lang]}</a></h2>
+            <p>{intro[lang]}</p>
+            <a class="link-arrow label label-strong cat__all" href={href(cat, lang)}>{lang === 'en' ? `All ${list.length} projects` : `Al ${list.length} projekte`} <Icon name="arrow" /></a>
+          </header>
+          <ul class="cat__grid" role="list">
+            {list.map((p, i) => (
+              <li data-reveal style={`--d:${(i % 3) * 0.08}s`}>
+                <a href={`${href(cat, lang)}#${p.id}`} class="card">
+                  <span class="card__img"><Img k={p.images[0]} lang={lang} sizes="(min-width: 1100px) 30vw, (min-width: 640px) 45vw, 100vw" widths={[480, 768, 1080]} decorative /></span>
+                  <span class="label card__meta">{p.place[lang]} · {p.year}</span>
+                  <span class="display card__name">{p.name[lang]}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      );
+    })}
+  </div>
+</Base>
+<style>
+  .cat { max-width: 105rem; margin: 0 auto; padding: clamp(3.5rem, 8vw, 7rem) clamp(1.25rem, 5vw, 6rem); border-bottom: 1px solid rgb(11 22 29 / 0.12); }
+  .cat__head { display: grid; gap: 0.75rem; max-width: 46rem; }
+  .cat__n { color: var(--color-red); }
+  .cat__h { font-size: clamp(2.6rem, 6vw, 5.4rem); }
+  .cat__h a:hover { font-style: italic; }
+  .cat__head p { color: rgb(11 22 29 / 0.75); font-size: 1.1rem; }
+  .cat__all { min-height: 44px; }
+  .cat__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 2.5rem 1.5rem; margin-top: 2.5rem; }
+  .card { display: grid; gap: 0.6rem; }
+  .card__img { display: block; overflow: hidden; border-radius: 16px; background: rgb(11 22 29 / 0.06); }
+  .card__img :global(img) { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.9s var(--ease-silk); }
+  .card:hover .card__img :global(img) { transform: scale(1.05); }
+  .card__meta { margin-top: 0.4rem; color: rgb(11 22 29 / 0.55); }
+  .card__name { font-size: 1.6rem; line-height: 1; }
+  .card:hover .card__name { color: var(--color-red); }
+</style>

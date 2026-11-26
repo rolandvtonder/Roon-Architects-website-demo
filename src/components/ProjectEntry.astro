@@ -1,0 +1,82 @@
+---
+/**
+ * One project on its category page. Major projects (four or more photos) get
+ * a full-width lead photo and a gallery; smaller ones a compact two-column
+ * entry. Each has a stable #id so the projects index and the home page can
+ * deep-link to it.
+ */
+import Img from './Img.astro';
+import Gallery from './Gallery.astro';
+import type { Project } from '../data/projects';
+import type { Lang } from '../i18n/routes';
+import { UI } from '../i18n/ui';
+interface Props { project: Project; lang: Lang; n: number; }
+const { project: p, lang, n } = Astro.props;
+const major = p.images.length >= 4;
+const [lead, ...rest] = p.images;
+const num = String(n).padStart(2, '0');
+---
+<article id={p.id} class:list={['entry', { major }]} aria-labelledby={`${p.id}-h`}>
+  {major && (
+    <div class="entry__lead" data-reveal="wipe">
+      <Img k={lead} lang={lang} sizes="(min-width: 1400px) 1300px, 100vw" />
+    </div>
+  )}
+  <div class="entry__body">
+    <header class="entry__head" data-reveal>
+      <span class="entry__num label" aria-hidden="true">{num}</span>
+      <h2 id={`${p.id}-h`} class="display entry__h">{p.name[lang]}</h2>
+      <dl class="entry__meta">
+        <div><dt class="label">{UI.place[lang]}</dt><dd>{p.place[lang]}</dd></div>
+        <div><dt class="label">{UI.year[lang]}</dt><dd>{p.year}</dd></div>
+        <div><dt class="label">{UI.architect[lang]}</dt><dd>{p.credit}</dd></div>
+      </dl>
+    </header>
+    <div class="entry__text prose-roon" data-reveal style="--d:.1s">
+      <p class="entry__summary">{p.summary[lang]}</p>
+      {p.body?.map((b) => <p>{b[lang]}</p>)}
+      {p.status && <p class="entry__status">{p.status[lang]}</p>}
+      {p.awards && (
+        <ul class="entry__awards" aria-label={lang === 'en' ? 'Awards' : 'Toekennings'}>
+          {p.awards.map((a) => <li class="label label-strong">{a[lang]}</li>)}
+        </ul>
+      )}
+    </div>
+    {!major && (
+      <div class:list={['entry__thumbs', { pair: p.images.length > 1 }]} data-reveal style="--d:.15s">
+        <Gallery lang={lang} images={p.images} group={p.id} layout="grid" />
+      </div>
+    )}
+  </div>
+  {major && rest.length > 0 && (
+    <div class="entry__gallery">
+      <Gallery lang={lang} images={rest} group={p.id} />
+    </div>
+  )}
+</article>
+<style>
+  .entry { padding-block: clamp(3rem, 7vw, 6rem); border-top: 1px solid rgb(11 22 29 / 0.12); }
+  .entry:first-child { border-top: 0; }
+  .entry__lead { border-radius: 22px; overflow: hidden; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  .entry__lead :global(img) { width: 100%; aspect-ratio: 16 / 8; object-fit: cover; display: block; }
+  .entry__body { display: grid; gap: 2rem 4rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 900px) {
+    .entry__body { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+    .entry:not(.major) .entry__body { grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(0, 5fr); }
+  }
+  .entry__num { color: var(--color-red); }
+  .entry__h { margin-top: 0.6rem; font-size: clamp(2.2rem, 4.2vw, 3.8rem); }
+  .major .entry__h { font-size: clamp(2.6rem, 5.4vw, 5rem); }
+  .entry__meta { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin-top: 1.5rem; }
+  .entry__meta dt { color: rgb(11 22 29 / 0.55); }
+  .entry__meta dd { margin-top: 0.15rem; font-size: 0.95rem; }
+  .entry__summary { font-family: var(--font-serif); font-size: clamp(1.3rem, 1.8vw, 1.6rem); line-height: 1.35; }
+  .entry__text { color: rgb(11 22 29 / 0.82); max-width: 40rem; }
+  .entry__status { font-style: italic; color: rgb(11 22 29 / 0.6); }
+  .entry__awards { display: grid; gap: 0.5rem; margin-top: 1.5rem; }
+  .entry__awards li { display: flex; gap: 0.75rem; align-items: baseline; color: var(--color-ink); }
+  .entry__awards li::before { content: ''; flex: none; width: 1.5rem; height: 2px; background: var(--color-red); transform: translateY(-0.25em); }
+  .entry__gallery { margin-top: clamp(2rem, 4vw, 3rem); }
+  .entry__thumbs :global(.gal.grid) { grid-template-columns: 1fr; }
+  .entry__thumbs.pair :global(.gal.grid) { grid-template-columns: 1fr 1fr; }
+</style>

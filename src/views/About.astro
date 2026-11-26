@@ -1,0 +1,134 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import { business, SITE_URL, yearsInArchitecture } from '../data/site';
+import { href, type Lang } from '../i18n/routes';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const en = lang === 'en';
+const years = yearsInArchitecture();
+
+const timeline = [
+  { y: '1975', t: { en: 'Alvin Roon graduates in architecture.', af: 'Alvin Roon gradueer in argitektuur.' } },
+  { y: '1980', t: { en: 'Founds his own practice, Alvin Roon Argitek, in Pretoria. Huis Welthagen and Huis Kemp follow in 1981.', af: 'Stig sy eie praktyk, Alvin Roon Argitek, in Pretoria. Huis Welthagen en Huis Kemp volg in 1981.' } },
+  { y: '1983', t: { en: 'Roon en Henkel Architects — Roodeplaat Research Laboratories, House Polley, Huis Van Schalkwyk.', af: 'Roon en Henkel Argitekte — Roodeplaat-navorsingslaboratoriums, Huis Polley, Huis Van Schalkwyk.' } },
+  { y: '1987', t: { en: 'Waterston Weyer Roon Architects — the Royal Bafokeng Sports Palace, the National Cultural History Museum, Oubaai Village.', af: 'Waterston Weyer Roon Argitekte — die Royal Bafokeng-sportpaleis, die Nasionale Kultuurhistoriese Museum, Oubaai Village.' } },
+  { y: '2000', t: { en: 'ISAA Award for Excellence for the Royal Bafokeng Sports Palace.', af: 'ISAA-toekenning vir Uitnemendheid vir die Royal Bafokeng-sportpaleis.' } },
+  { y: '2003', t: { en: 'IAKS Award (Germany) — Exemplary Sports and Leisure Facility.', af: 'IAKS-toekenning (Duitsland) — Voorbeeldige Sport- en Ontspanningsfasiliteit.' } },
+  { y: '2007', t: { en: 'Roon Argitekte opens in Paternoster, on the West Coast.', af: 'Roon Argitekte open in Paternoster aan die Weskus.' } },
+  { y: '2010', t: { en: 'The stadium is upgraded for the FIFA World Cup with the BSP Architects Consortium — Award for Technical Excellence.', af: 'Die stadion word saam met die BSP Architects Consortium vir die FIFA Wêreldbeker opgegradeer — Toekenning vir Tegniese Uitnemendheid.' } },
+  { y: '2019 –', t: { en: 'Huis Hardekool in Stellenbosch, the Paternoster Brewery, House Braak on the beachfront.', af: 'Huis Hardekool in Stellenbosch, die Paternoster-brouery, Huis Braak aan die strandfront.' } },
+];
+
+const schema = [
+  {
+    '@type': 'ProfilePage',
+    '@id': new URL(href('about', lang), SITE_URL).href + '#profile',
+    mainEntity: { '@id': `${SITE_URL}/#alvin-roon` },
+  },
+];
+---
+<Base lang={lang} route="about" ogImage="huis-hardekool-site-architect" schema={schema} pageType="AboutPage">
+  <PageHero
+    lang={lang}
+    route="about"
+    image="paternoster-village-fynbos"
+    lines={en ? [{ t: 'One architect,' }, { t: 'fifty years', i: true }, { t: 'of listening' }] : [{ t: 'Een argitek,' }, { t: 'vyftig jaar', i: true }, { t: 'se luister' }]}
+    lede={en
+      ? `Alvin Roon has spent ${years} years in architecture — from Pretoria to a one-person practice in Paternoster, backed by a consortium when the work is big.`
+      : `Alvin Roon is al ${years} jaar in argitektuur — van Pretoria tot ’n eenmanpraktyk in Paternoster, gesteun deur ’n konsortium wanneer die werk groot is.`}
+  />
+
+  <div class="paper">
+    <section class="intro">
+      <figure class="intro__fig" data-reveal="wipe">
+        <Img k="alvin-roon-selfportret" lang={lang} sizes="(min-width: 1024px) 30vw, 80vw" widths={[480, 768, 1240]} />
+        <figcaption class="label">{en ? 'Selfportret, by Alvin Roon' : 'Selfportret, deur Alvin Roon'}</figcaption>
+      </figure>
+      <div class="intro__text prose-roon">
+        <p class="label intro__eyebrow">{en ? 'The practice' : 'Die praktyk'}</p>
+        <h2 class="display intro__h">{en ? <>Small practice, <em>big</em> experience</> : <>Klein praktyk, <em>groot</em> ervaring</>}</h2>
+        <p class="intro__lead">
+          {en
+            ? 'Roon Argitekte is a one-person practice in Bek Bay, Paternoster. That is deliberate: the architect who listens to your brief is the one who draws it, sees it through approvals and stands on site with your builder.'
+            : 'Roon Argitekte is ’n eenmanpraktyk in Bekbaai, Paternoster. Dit is doelbewus: die argitek wat na u opdrag luister, is dié wat dit teken, dit deur goedkeurings neem en saam met u bouer op die terrein staan.'}
+        </p>
+        <p>
+          {en
+            ? `For larger work the practice is supported by the ${business.consortium} in Pretoria and Rustenburg, of which Alvin is a co-director. Over ${years} years he has designed, planned and administered projects of every kind — family homes and holiday houses, a retirement village, laboratories, a museum, a brewery, and a 40 000-seat stadium.`
+            : `Vir groter werk word die praktyk gesteun deur die ${business.consortium} in Pretoria en Rustenburg, waarvan Alvin ’n mededirekteur is. Oor ${years} jaar het hy projekte van elke soort ontwerp, beplan en geadministreer — gesinshuise en vakansiehuise, ’n aftree-oord, laboratoriums, ’n museum, ’n brouery en ’n stadion met 40 000 sitplekke.`}
+        </p>
+        <p>
+          {en
+            ? 'The aim has stayed the same throughout: to complete every project within its constraints, to the client’s satisfaction, in a professional and reliable way.'
+            : 'Die doel het dieselfde gebly: om elke projek binne sy beperkings, tot die kliënt se tevredenheid, op ’n professionele en betroubare manier te voltooi.'}
+        </p>
+        <blockquote class="intro__quote">
+          <p>{en ? '“Big or small — with quality and within budget, from inception to completion.”' : '“Groot of klein — met gehalte en binne begroting, van aanvang tot voltooiing.”'}</p>
+        </blockquote>
+      </div>
+    </section>
+
+    <section class="tl" aria-labelledby="tl-h">
+      <h2 id="tl-h" class="display tl__h">{en ? <>A practice <em>in four names</em></> : <>’n Praktyk <em>in vier name</em></>}</h2>
+      <ol class="tl__list">
+        {timeline.map((s, i) => (
+          <li data-reveal style={`--d:${(i % 3) * 0.06}s`}>
+            <span class="display tl__y">{s.y}</span>
+            <p>{s.t[lang]}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </div>
+
+  <section class="awards" aria-labelledby="awards-h">
+    <div class="awards__in">
+      <h2 id="awards-h" class="display awards__h">{en ? <>Awards <em>&amp; recognition</em></> : <>Toekennings <em>&amp; erkenning</em></>}</h2>
+      <div class="awards__grid">
+        <figure data-reveal>
+          <Img k="award-isaa-excellence" lang={lang} sizes="(min-width: 768px) 24rem, 80vw" widths={[480]} />
+          <figcaption><span class="display">2000</span>{en ? 'Institute of South African Architects — Award for Excellence, Royal Bafokeng Sports Palace' : 'Instituut van Suid-Afrikaanse Argitekte — Toekenning vir Uitnemendheid, Royal Bafokeng-sportpaleis'}</figcaption>
+        </figure>
+        <figure data-reveal style="--d:.1s">
+          <Img k="award-iaks-2003" lang={lang} sizes="(min-width: 768px) 24rem, 80vw" widths={[351]} />
+          <figcaption><span class="display">2003</span>{en ? 'IAKS Award — Exemplary Sports and Leisure Facility, Germany' : 'IAKS-toekenning — Voorbeeldige Sport- en Ontspanningsfasiliteit, Duitsland'}</figcaption>
+        </figure>
+        <div class="awards__third" data-reveal style="--d:.2s">
+          <span class="display">2010</span>
+          <p>{en ? 'Award for Technical Excellence for integrating the complex existing and new forms of the Royal Bafokeng Stadium upgrade.' : 'Toekenning vir Tegniese Uitnemendheid vir die integrasie van die komplekse bestaande en nuwe vorms van die Royal Bafokeng-stadion-opgradering.'}</p>
+          <a class="link-arrow label label-strong" href={href('sports', lang)}>{en ? 'See the stadium' : 'Sien die stadion'} <Icon name="arrow" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+<style>
+  .intro { max-width: 105rem; margin: 0 auto; padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 5vw, 6rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem 6rem; }
+  @media (min-width: 1024px) { .intro { grid-template-columns: 4fr 7fr; align-items: start; } .intro__fig { position: sticky; top: 7rem; } }
+  .intro__fig { max-width: 26rem; }
+  .intro__fig :global(img) { display: block; width: 100%; height: auto; border-radius: 18px; }
+  .intro__fig figcaption { margin-top: 0.85rem; color: rgb(11 22 29 / 0.55); }
+  .intro__eyebrow { color: var(--color-red); }
+  .intro__h { margin: 0.75rem 0 2rem; font-size: clamp(2.6rem, 5.5vw, 5rem); }
+  .intro__text { max-width: 44rem; color: rgb(11 22 29 / 0.82); font-size: 1.05rem; }
+  .intro__lead { font-family: var(--font-serif); font-size: clamp(1.35rem, 2vw, 1.75rem); line-height: 1.35; color: var(--color-ink); }
+  .intro__quote p { margin-top: 2.5rem; padding-left: 1.5rem; border-left: 2px solid var(--color-red); font-family: var(--font-serif); font-style: italic; font-size: clamp(1.4rem, 2.2vw, 1.9rem); line-height: 1.3; color: var(--color-ink); }
+  .tl { max-width: 105rem; margin: 0 auto; padding: 0 clamp(1.25rem, 5vw, 6rem) clamp(4rem, 9vw, 8rem); }
+  .tl__h { font-size: clamp(2.4rem, 5vw, 4.6rem); }
+  .tl__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 2rem 1.75rem; margin-top: 2.5rem; }
+  .tl__list li { padding-top: 1rem; border-top: 2px solid var(--color-ink); }
+  .tl__y { font-size: 2.6rem; line-height: 1; }
+  .tl__list p { margin-top: 0.6rem; color: rgb(11 22 29 / 0.78); font-size: 0.95rem; }
+  .awards { background: var(--color-ink-2); }
+  .awards__in { max-width: 105rem; margin: 0 auto; padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 5vw, 6rem); }
+  .awards__h { font-size: clamp(2.4rem, 5vw, 4.6rem); }
+  .awards__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; margin-top: 2.5rem; align-items: start; }
+  @media (min-width: 900px) { .awards__grid { grid-template-columns: repeat(3, 1fr); } }
+  .awards__grid figure :global(img) { display: block; width: 100%; max-width: 20rem; height: auto; border-radius: 14px; }
+  .awards__grid figcaption, .awards__third p { margin-top: 1rem; color: rgb(255 255 255 / 0.78); }
+  .awards__grid .display { display: block; font-size: 3rem; line-height: 1; color: var(--color-sand); margin-bottom: 0.4rem; }
+  .awards__third .link-arrow { margin-top: 1.25rem; min-height: 44px; }
+</style>

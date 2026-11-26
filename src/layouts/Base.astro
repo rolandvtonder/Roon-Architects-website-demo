@@ -1,0 +1,209 @@
+---
+/**
+ * Every page goes through here. It owns the whole <head>: title,
+ * description, canonical, hreflang pairs (en / af / x-default), Open Graph
+ * and Twitter cards with a per-page 1200×630 image, local-business geo tags,
+ * icons, and one JSON-LD @graph that ties the practice, the website, the
+ * page and its breadcrumb together.
+ */
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import Nav from '../components/Nav.astro';
+import Menu from '../components/Menu.astro';
+import Footer from '../components/Footer.astro';
+import Lightbox from '../components/Lightbox.astro';
+import FloatingCta from '../components/FloatingCta.astro';
+import { photo, type ImageKey } from '../data/images';
+import { business, IS_DEMO, SITE_URL, withBase, yearsInArchitecture } from '../data/site';
+import { HTML_LANG, LANGS, LOCALE, other, PARENT, ROUTES, type Lang, type RouteKey } from '../i18n/routes';
+import { LABEL, META, UI } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  route: RouteKey;
+  /** Lead photograph — also becomes the social card. */
+  ogImage?: ImageKey;
+  /** Extra schema.org nodes for this page. */
+  schema?: Record<string, unknown>[];
+  /** Page type for the WebPage node. */
+  pageType?: string;
+  title?: string;
+  description?: string;
+}
+
+const { lang, route, ogImage, schema = [], pageType = 'WebPage' } = Astro.props;
+const title = Astro.props.title ?? META[route].title[lang];
+const description = Astro.props.description ?? META[route].description[lang];
+const path = ROUTES[route][lang];
+const url = new URL(withBase(path), SITE_URL).href;
+const alternates = LANGS.map((l) => ({ lang: l, url: new URL(withBase(ROUTES[route][l]), SITE_URL).href }));
+
+let og = { src: new URL(withBase('/og-default.jpg'), SITE_URL).href, alt: lang === 'en' ? 'Roon Architects, Paternoster' : 'Roon Argitekte, Paternoster' };
+if (ogImage) {
+  const p = photo(ogImage);
+  const img = await getImage({ src: p.src, width: 1200, height: 630, fit: 'cover', format: 'jpeg', quality: 80 });
+  og = { src: new URL(img.src, SITE_URL).href, alt: p.alt[lang] };
+}
+
+/* ---- breadcrumb trail, from PARENT ---- */
+const trail: RouteKey[] = [];
+for (let k: RouteKey | undefined = route; k; k = PARENT[k]) trail.unshift(k);
+
+const practiceId = `${SITE_URL}/#practice`;
+const graph = [
+  {
+    '@type': ['ProfessionalService', 'LocalBusiness'],
+    '@id': practiceId,
+    name: business.name,
+    alternateName: [business.nameAf, business.legalName],
+    description: META.home.description[lang],
+    url: SITE_URL + '/',
+    logo: new URL(withBase('/icon-512.png'), SITE_URL).href,
+    image: new URL(withBase('/og-default.jpg'), SITE_URL).href,
+    telephone: business.phones.office.e164,
+    priceRange: 'ISAA Practice Manual',
+    address: {
+      '@type': 'PostalAddress',
+      streetAddress: `${business.address.en.street}, ${business.address.en.suburb}`,
+      addressLocality: business.address.locality,
+      addressRegion: business.address.region,
+      postalCode: business.address.postalCode,
+      addressCountry: business.address.country,
+    },
+    geo: { '@type': 'GeoCoordinates', latitude: business.geo.lat, longitude: business.geo.lng },
+    areaServed: [
+      { '@type': 'City', name: 'Paternoster' },
+      { '@type': 'AdministrativeArea', name: 'West Coast, Western Cape' },
+      { '@type': 'Country', name: 'South Africa' },
+    ],
+    contactPoint: [
+      { '@type': 'ContactPoint', telephone: business.phones.mobile.e164, contactType: 'customer service', availableLanguage: ['English', 'Afrikaans'] },
+      { '@type': 'ContactPoint', telephone: business.phones.office.e164, contactType: 'office', availableLanguage: ['English', 'Afrikaans'] },
+    ],
+    founder: { '@id': `${SITE_URL}/#alvin-roon` },
+    foundingDate: String(business.founded),
+    knowsLanguage: ['en', 'af'],
+    award: [
+      'ISAA Award for Excellence (2000) — Royal Bafokeng Sports Palace',
+      'IAKS Award 2003 — Exemplary Sports and Leisure Facility',
+      'Award for Technical Excellence (2010) — Royal Bafokeng Stadium upgrade',
+    ],
+    sameAs: [business.facebook],
+  },
+  {
+    '@type': 'Person',
+    '@id': `${SITE_URL}/#alvin-roon`,
+    name: business.architect,
+    jobTitle: lang === 'en' ? 'Architect' : 'Argitek',
+    worksFor: { '@id': practiceId },
+    description:
+      lang === 'en'
+        ? `Architect with ${yearsInArchitecture()} years in architecture since graduating in ${business.graduated}; co-director of the ${business.consortium}.`
+        : `Argitek met ${yearsInArchitecture()} jaar in argitektuur sedert sy gradering in ${business.graduated}; mededirekteur van die ${business.consortium}.`,
+    image: new URL(withBase('/og-default.jpg'), SITE_URL).href,
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    url: SITE_URL + '/',
+    name: business.name,
+    alternateName: business.nameAf,
+    publisher: { '@id': practiceId },
+    inLanguage: ['en-ZA', 'af-ZA'],
+  },
+  {
+    '@type': pageType,
+    '@id': `${url}#webpage`,
+    url,
+    name: title,
+    description,
+    inLanguage: HTML_LANG[lang],
+    isPartOf: { '@id': `${SITE_URL}/#website` },
+    about: { '@id': practiceId },
+    primaryImageOfPage: { '@type': 'ImageObject', url: og.src },
+    breadcrumb: { '@id': `${url}#breadcrumb` },
+  },
+  {
+    '@type': 'BreadcrumbList',
+    '@id': `${url}#breadcrumb`,
+    itemListElement: trail.map((k, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name: LABEL[k][lang],
+      item: new URL(withBase(ROUTES[k][lang]), SITE_URL).href,
+    })),
+  },
+  ...schema,
+];
+const jsonLd = JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang={HTML_LANG[lang]} dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {alternates.map((a) => <link rel="alternate" hreflang={a.lang} href={a.url} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates[0].url} />
+    <meta name="robots" content={IS_DEMO ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    <meta name="author" content={business.architect} />
+    <meta name="theme-color" content="#0b161d" />
+    <meta name="format-detection" content="telephone=no" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={lang === 'en' ? business.name : business.nameAf} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og.src} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={og.alt} />
+    <meta property="og:locale" content={LOCALE[lang]} />
+    <meta property="og:locale:alternate" content={LOCALE[other(lang)]} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={og.src} />
+    <meta name="twitter:image:alt" content={og.alt} />
+
+    <meta name="geo.region" content="ZA-WC" />
+    <meta name="geo.placename" content="Paternoster" />
+    <meta name="geo.position" content={`${business.geo.lat};${business.geo.lng}`} />
+    <meta name="ICBM" content={`${business.geo.lat}, ${business.geo.lng}`} />
+
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon-48.png')} sizes="48x48" type="image/png" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
+    <link rel="manifest" href={withBase('/site.webmanifest')} />
+    <link rel="sitemap" type="application/xml" href={withBase('/sitemap.xml')} />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@100..150,300..700&family=Libre+Caslon+Condensed:ital,wght@0,400..600;1,400..600&family=Manrope:wght@300..700&display=swap"
+    />
+
+    <script type="application/ld+json" set:html={jsonLd} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link label" href="#main">{UI.skip[lang]}</a>
+    <Nav lang={lang} route={route} />
+    <Menu lang={lang} route={route} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} route={route} />
+    {route !== 'contact' && <FloatingCta lang={lang} />}
+    <Lightbox lang={lang} />
+    <div class="grain" aria-hidden="true"></div>
+    <script>
+      import '../scripts/main.ts';
+    </script>
+  </body>
+</html>

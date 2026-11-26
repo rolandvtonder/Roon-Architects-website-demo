@@ -1,0 +1,162 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Img from '../components/Img.astro';
+import Icon from '../components/Icon.astro';
+import { business, SITE_URL, whatsappLink } from '../data/site';
+import { href, type Lang } from '../i18n/routes';
+import { UI } from '../i18n/ui';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const en = lang === 'en';
+
+const services = [
+  {
+    n: '01',
+    name: { en: 'New houses', af: 'Nuwe huise' },
+    text: { en: 'Family homes and holiday houses, designed for their site, their light and the way you live — from a cottage in Paternoster to a three-level house on a slope.', af: 'Gesinshuise en vakansiehuise, ontwerp vir hul erf, hul lig en die manier waarop u leef — van ’n huisie in Paternoster tot ’n drievlakhuis teen ’n helling.' },
+  },
+  {
+    n: '02',
+    name: { en: 'Alterations & additions', af: 'Veranderings & aanbouings' },
+    text: { en: 'Making an existing building work harder: a new wing, a converted roof, a better kitchen. Huis Hardekool turned a three-level A-frame into a six-bedroom home.', af: '’n Bestaande gebou harder laat werk: ’n nuwe vleuel, ’n omgeskepte dak, ’n beter kombuis. Huis Hardekool het ’n drievlak-A-raam in ’n huis met ses slaapkamers omskep.' },
+  },
+  {
+    n: '03',
+    name: { en: 'Commercial & public buildings', af: 'Kommersiële & openbare geboue' },
+    text: { en: 'Buildings for business and for the public — from the Paternoster Brewery to research laboratories and a museum — and, with the BSP Architects Consortium, large projects like a stadium.', af: 'Geboue vir besigheid en vir die publiek — van die Paternoster-brouery tot navorsingslaboratoriums en ’n museum — en, saam met die BSP Architects Consortium, groot projekte soos ’n stadion.' },
+  },
+  {
+    n: '04',
+    name: { en: 'Planning & administration', af: 'Beplanning & administrasie' },
+    text: { en: 'Site and development planning, and administering the building contract — so the drawing on paper becomes the building on site, within budget.', af: 'Terrein- en ontwikkelingsbeplanning, en die administrasie van die boukontrak — sodat die tekening op papier die gebou op die terrein word, binne begroting.' },
+  },
+];
+
+const stages = [
+  { name: { en: 'Inception', af: 'Aanvang' }, text: { en: 'We meet, walk the site and talk about your brief, budget and timeline.', af: 'Ons ontmoet, stap die erf deur en praat oor u opdrag, begroting en tydlyn.' } },
+  { name: { en: 'Concept', af: 'Konsep' }, text: { en: 'Sketches and a first layout — the big decisions about where the house sits and how it opens.', af: 'Sketse en ’n eerste uitleg — die groot besluite oor waar die huis sit en hoe dit oopmaak.' } },
+  { name: { en: 'Design development', af: 'Ontwerpontwikkeling' }, text: { en: 'The design refined with you: plans, sections, materials and a check against the budget.', af: 'Die ontwerp saam met u verfyn: planne, snitte, materiale en ’n toets teen die begroting.' } },
+  { name: { en: 'Documentation & approvals', af: 'Dokumentasie & goedkeurings' }, text: { en: 'Drawings for council submission and for the builder to price and build from.', af: 'Tekeninge vir raadsindiening en vir die bouer om te prys en van te bou.' } },
+  { name: { en: 'Construction', af: 'Konstruksie' }, text: { en: 'Site visits and contract administration while it is built — the part the journal shows.', af: 'Terreinbesoeke en kontrakadministrasie terwyl dit gebou word — die deel wat die joernaal wys.' } },
+  { name: { en: 'Completion', af: 'Voltooiing' }, text: { en: 'Final inspections and handover, so you can move in.', af: 'Finale inspeksies en oorhandiging, sodat u kan intrek.' } },
+];
+
+const faq = [
+  { q: { en: 'Do you only work in Paternoster?', af: 'Werk u net in Paternoster?' }, a: { en: 'The practice is based in Paternoster and much of the recent work is on the West Coast, but projects have been built across South Africa — Stellenbosch, the Garden Route, Pretoria and the North West.', af: 'Die praktyk is in Paternoster gevestig en baie van die onlangse werk is aan die Weskus, maar projekte is regoor Suid-Afrika gebou — Stellenbosch, die Tuinroete, Pretoria en Noordwes.' } },
+  { q: { en: 'Is my project too small?', af: 'Is my projek te klein?' }, a: { en: 'No. The commitment has always been to projects big or small — an alteration gets the same care as a new house.', af: 'Nee. Die verbintenis was nog altyd tot projekte groot of klein — ’n verandering kry dieselfde sorg as ’n nuwe huis.' } },
+  { q: { en: 'How are fees calculated?', af: 'Hoe word fooie bereken?' }, a: { en: 'Fees are invoiced according to the Practice Manual of the Institute of South African Architects (ISAA). We agree the scope and fee with you before work starts.', af: 'Fooie word gefaktureer volgens die Praktykhandleiding van die Instituut van Suid-Afrikaanse Argitekte (ISAA). Ons kom die omvang en fooi met u ooreen voordat werk begin.' } },
+  { q: { en: 'Can we work in Afrikaans?', af: 'Kan ons in Afrikaans werk?' }, a: { en: 'Yes — in Afrikaans or English, whichever you prefer.', af: 'Ja — in Afrikaans of Engels, wat u ook al verkies.' } },
+  { q: { en: 'How do I start?', af: 'Hoe begin ek?' }, a: { en: `Send a WhatsApp or call ${business.phones.mobile.display}. If you can, share the site address or erf number, a few photos of the site and a rough idea of what you want and your budget.`, af: `Stuur ’n WhatsApp of skakel ${business.phones.mobile.display}. Deel indien moontlik die erfadres of erfnommer, ’n paar foto’s van die erf en ’n rowwe idee van wat u wil hê en u begroting.` } },
+];
+
+const url = new URL(href('services', lang), SITE_URL).href;
+const schema = [
+  {
+    '@type': 'FAQPage',
+    '@id': `${url}#faq`,
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q[lang], acceptedAnswer: { '@type': 'Answer', text: f.a[lang] } })),
+  },
+  ...services.map((s) => ({
+    '@type': 'Service',
+    name: s.name[lang],
+    description: s.text[lang],
+    serviceType: en ? 'Architectural services' : 'Argitektoniese dienste',
+    provider: { '@id': `${SITE_URL}/#practice` },
+    areaServed: { '@type': 'AdministrativeArea', name: 'Western Cape' },
+  })),
+];
+---
+<Base lang={lang} route="services" ogImage="huis-hardekool-site-glass-roof" schema={schema}>
+  <PageHero
+    lang={lang}
+    route="services"
+    image="paternoster-brewery-site-hall"
+    lines={en ? [{ t: 'From the first' }, { t: 'sketch to the', i: true }, { t: 'last nail' }] : [{ t: 'Van die eerste' }, { t: 'skets tot die', i: true }, { t: 'laaste spyker' }]}
+    lede={en
+      ? 'Design, planning and administration of projects of every size — with quality and within budget, from inception to completion.'
+      : 'Ontwerp, beplanning en administrasie van projekte van elke grootte — met gehalte en binne begroting, van aanvang tot voltooiing.'}
+  />
+
+  <div class="paper">
+    <section class="svc" aria-labelledby="svc-h">
+      <h2 id="svc-h" class="display svc__h">{en ? <>What we <em>do</em></> : <>Wat ons <em>doen</em></>}</h2>
+      <ul class="svc__list" role="list">
+        {services.map((s, i) => (
+          <li data-reveal style={`--d:${i * 0.06}s`}>
+            <span class="label svc__n">{s.n}</span>
+            <h3 class="display svc__name">{s.name[lang]}</h3>
+            <p>{s.text[lang]}</p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+
+  <section class="proc" aria-labelledby="proc-h">
+    <div class="proc__in">
+      <div class="proc__intro">
+        <h2 id="proc-h" class="display proc__h">{en ? <>Six stages, <em>one architect</em></> : <>Ses fases, <em>een argitek</em></>}</h2>
+        <p>{en ? 'Every project moves through the same stages. You deal with Alvin at each of them.' : 'Elke projek gaan deur dieselfde fases. U werk by elkeen met Alvin.'}</p>
+        <div class="proc__img" data-reveal="wipe"><Img k="huis-hardekool-site-architect" lang={lang} sizes="(min-width: 1024px) 30vw, 90vw" widths={[480, 768]} /></div>
+      </div>
+      <ol class="proc__list">
+        {stages.map((s, i) => (
+          <li data-reveal style={`--d:${(i % 2) * 0.06}s`}>
+            <span class="display proc__n">{i + 1}</span>
+            <div>
+              <h3 class="proc__name">{s.name[lang]}</h3>
+              <p>{s.text[lang]}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <div class="paper">
+    <section class="faq" aria-labelledby="faq-h">
+      <h2 id="faq-h" class="display faq__h">{en ? <>Good <em>questions</em></> : <>Goeie <em>vrae</em></>}</h2>
+      <div class="faq__list">
+        {faq.map((f, i) => (
+          <details open={i === 0}>
+            <summary><span>{f.q[lang]}</span><Icon name="plus" size={20} /></summary>
+            <p>{f.a[lang]}</p>
+          </details>
+        ))}
+      </div>
+      <div class="faq__cta">
+        <a class="btn btn-red" href={whatsappLink(UI.waText[lang])} target="_blank" rel="noopener"><Icon name="whatsapp" /> {UI.whatsapp[lang]}</a>
+        <a class="btn btn-outline-ink" href={href('contact', lang)}>{en ? 'All contact details' : 'Alle kontakbesonderhede'} <Icon name="arrow" /></a>
+      </div>
+    </section>
+  </div>
+</Base>
+<style>
+  .svc, .faq { max-width: 105rem; margin: 0 auto; padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 5vw, 6rem); }
+  .svc__h, .faq__h, .proc__h { font-size: clamp(2.6rem, 6vw, 5.4rem); }
+  .svc__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 2.5rem 2rem; margin-top: 3rem; }
+  .svc__list li { padding-top: 1.25rem; border-top: 2px solid var(--color-ink); }
+  .svc__n { color: var(--color-red); }
+  .svc__name { margin-top: 0.75rem; font-size: 2rem; line-height: 1; }
+  .svc__list p { margin-top: 0.9rem; color: rgb(11 22 29 / 0.78); }
+  .proc { background: var(--color-ink); }
+  .proc__in { max-width: 105rem; margin: 0 auto; padding: clamp(4rem, 9vw, 8rem) clamp(1.25rem, 5vw, 6rem); display: grid; grid-template-columns: minmax(0, 1fr); gap: 3rem 6rem; }
+  @media (min-width: 1024px) { .proc__in { grid-template-columns: 5fr 7fr; } .proc__intro { position: sticky; top: 7rem; align-self: start; } }
+  .proc__intro > p { margin-top: 1.25rem; max-width: 26rem; color: rgb(255 255 255 / 0.75); }
+  .proc__img { margin-top: 2rem; max-width: 22rem; border-radius: 18px; overflow: hidden; }
+  .proc__img :global(img) { display: block; width: 100%; height: auto; }
+  .proc__list { display: grid; gap: 0; }
+  .proc__list li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 1.5rem; padding: 1.75rem 0; border-top: 1px solid rgb(255 255 255 / 0.14); }
+  .proc__n { font-size: 3.6rem; line-height: 0.8; color: var(--color-red-ink); }
+  .proc__name { font-family: var(--font-serif); font-size: 1.6rem; line-height: 1.1; text-transform: uppercase; }
+  .proc__list p { margin-top: 0.5rem; color: rgb(255 255 255 / 0.75); }
+  .faq__list { margin-top: 2.5rem; max-width: 56rem; border-bottom: 1px solid rgb(11 22 29 / 0.15); }
+  .faq details { border-top: 1px solid rgb(11 22 29 / 0.15); }
+  .faq summary { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; padding: 1.4rem 0; cursor: pointer; list-style: none; font-family: var(--font-serif); font-size: clamp(1.25rem, 2vw, 1.6rem); line-height: 1.25; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary :global(svg) { flex: none; transition: transform 0.4s var(--ease-silk); color: var(--color-red); }
+  .faq details[open] summary :global(svg) { transform: rotate(45deg); }
+  .faq details p { padding: 0 0 1.5rem; max-width: 46rem; color: rgb(11 22 29 / 0.8); }
+  .faq__cta { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2.5rem; }
+</style>

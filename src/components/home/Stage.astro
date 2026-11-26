@@ -1,0 +1,311 @@
+---
+/**
+ * The home stage — see src/scripts/stage.ts for the choreography. This file
+ * is the markup and the two layouts: pinned (`html.stage-on`, set by the
+ * script) and the plain flow it falls back to without JS or with reduced
+ * motion, where every word is still on the page.
+ */
+import Img from '../Img.astro';
+import Icon from '../Icon.astro';
+import type { ImageKey } from '../../data/images';
+import { business, whatsappLink, yearsInArchitecture } from '../../data/site';
+import { href, type Lang, type RouteKey, type T } from '../../i18n/routes';
+import { UI } from '../../i18n/ui';
+
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+const L = (p: T) => p[lang];
+
+const frames: { k: ImageKey; caption: T }[] = [
+  { k: 'huis-braak-veranda-sea-view', caption: { en: 'House Braak · Paternoster', af: 'Huis Braak · Paternoster' } },
+  { k: 'paternoster-brewery-exterior', caption: { en: 'Paternoster Brewery', af: 'Paternoster-brouery' } },
+  { k: 'royal-bafokeng-2010-canopy', caption: { en: 'Royal Bafokeng Stadium · Phokeng', af: 'Royal Bafokeng-stadion · Phokeng' } },
+  { k: 'huis-hardekool-exterior', caption: { en: 'Huis Hardekool · Stellenbosch', af: 'Huis Hardekool · Stellenbosch' } },
+  { k: 'huis-braak-exterior', caption: { en: 'House Braak · Paternoster', af: 'Huis Braak · Paternoster' } },
+];
+
+const heroLines: { t: T; i?: boolean }[] = [
+  { t: { en: 'Shaped by', af: 'Gevorm deur' } },
+  { t: { en: 'the sea,', af: 'die see,' }, i: true },
+  { t: { en: 'built to', af: 'gebou om' } },
+  { t: { en: 'last.', af: 'te hou.' }, i: true },
+];
+
+const cards: { k: ImageKey; route: RouteKey; label: [T, T] }[] = [
+  { k: 'huis-braak-living-room', route: 'residential', label: [{ en: 'Houses &', af: 'Huise &' }, { en: 'villages', af: 'dorpe' }] },
+  { k: 'royal-bafokeng-bowl', route: 'sports', label: [{ en: 'Sports &', af: 'Sport &' }, { en: 'leisure', af: 'ontspanning' }] },
+  { k: 'paternoster-brewery-tasting-room', route: 'commercial', label: [{ en: 'Commerce &', af: 'Handel &' }, { en: 'institutions', af: 'instellings' }] },
+  { k: 'huis-hardekool-site-steel', route: 'journal', label: [{ en: 'On', af: 'Op die' }, { en: 'site', af: 'terrein' }] },
+];
+
+const years = yearsInArchitecture();
+const milestones = [1980, 1983, 1987, 2007];
+const now = new Date().getFullYear();
+const pos = (y: number) => ((y - business.graduated) / (now - business.graduated)) * 100;
+---
+<section class="stage" data-stage aria-label={lang === 'en' ? 'Introduction' : 'Inleiding'}>
+  <div class="stage__view">
+    <div class="stage__film" data-film>
+      {frames.map((f, i) => (
+        <div class="stage__frame" data-frame style={i === 0 ? '' : 'opacity:0'}>
+          <Img k={f.k} lang={lang} sizes="100vw" priority={i === 0} decorative={i > 0} />
+        </div>
+      ))}
+    </div>
+
+    <div class="stage__scrim s1" data-scrim="1" aria-hidden="true"></div>
+    <div class="stage__scrim s2" data-scrim="2" aria-hidden="true" style="opacity:0"></div>
+    <div class="stage__scrim s3" data-scrim="3" aria-hidden="true" style="opacity:0"></div>
+
+    <!-- ================= GROUP 1 — the hero ================= -->
+    <div class="stage__group g1" data-group="1">
+      <div class="g1__inner">
+        <h1 class="g1__h display" data-reveal-group>
+          <span class="g1__eyebrow label">
+            <span class="mask"><span style="--d:0s">{lang === 'en' ? 'Roon Architects — architect in Paternoster, West Coast' : 'Roon Argitekte — argitek in Paternoster, Weskus'}</span></span>
+          </span>
+          {heroLines.map((l, i) => (
+            <span class:list={['mask', { it: l.i }]}><span style={`--d:${(0.12 + i * 0.09).toFixed(2)}s`}>{L(l.t)}</span></span>
+          ))}
+        </h1>
+        <div class="g1__foot">
+          <div class="g1__copy">
+            <p data-reveal style="--d:.5s">
+              {lang === 'en'
+                ? 'Alvin Roon has been designing houses, stadiums and places to gather for more than fifty years — today from a one-person practice in Paternoster, on South Africa’s West Coast.'
+                : 'Alvin Roon ontwerp al meer as vyftig jaar huise, stadions en plekke om saam te kom — vandag vanuit ’n eenmanpraktyk in Paternoster aan Suid-Afrika se Weskus.'}
+            </p>
+            <div class="g1__btns" data-reveal style="--d:.62s">
+              <a class="btn btn-light" href={href('projects', lang)}>{UI.viewProjects[lang]}</a>
+              <a class="btn btn-ghost g1__wa" href={whatsappLink(UI.waText[lang])} target="_blank" rel="noopener">
+                {UI.whatsapp[lang]}
+                <span class="g1__wa-ring" aria-hidden="true"><Icon name="whatsapp" size={15} /></span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Marlin's telemetry card, as a career: the figure drives a track. -->
+          <div class="g1__card glass" data-reveal style="--d:.4s">
+            <div class="g1__card-top">
+              <p class="g1__card-k">{lang === 'en' ? <>Years in<br />architecture</> : <>Jare in<br />argitektuur</>}</p>
+              <p class="g1__card-v display"><span data-count={years}>{years}</span></p>
+            </div>
+            <div class="g1__track" aria-hidden="true">
+              <span class="g1__track-fill"></span>
+              {milestones.map((m) => <span class="g1__track-dot" style={`left:${pos(m).toFixed(1)}%`}></span>)}
+            </div>
+            <p class="g1__track-cap label">
+              {lang === 'en' ? `Graduated ${business.graduated} · Paternoster since ${business.paternosterSince}` : `Gegradueer ${business.graduated} · Paternoster sedert ${business.paternosterSince}`}
+            </p>
+            <div class="g1__rule" aria-hidden="true"></div>
+            <dl class="g1__reads">
+              <div><dd class="display"><span data-count="40000">40&nbsp;000</span></dd><dt class="label">{lang === 'en' ? 'Stadium seats' : 'Stadionsitplekke'}</dt></div>
+              <div><dd class="display"><span data-count="3">3</span></dd><dt class="label">{lang === 'en' ? 'Design awards' : 'Ontwerptoekennings'}</dt></div>
+              <div><dd class="display">EN · AF</dd><dt class="label">{lang === 'en' ? 'Languages' : 'Tale'}</dt></div>
+            </dl>
+          </div>
+        </div>
+        <span class="g1__cue label" aria-hidden="true">{lang === 'en' ? 'Scroll' : 'Rol af'}<span></span></span>
+      </div>
+    </div>
+
+    <!-- ================= GROUP 2 — Built with purpose ================= -->
+    <div class="stage__group g2" data-group="2">
+      <div class="g2__inner">
+        <ul class="g2__cards" role="list">
+          {cards.map((c, i) => (
+            <li class={`g2__card c${i + 1}`} data-card>
+              <a href={href(c.route, lang)} class="g2__link">
+                <span class="g2__art"><Img k={c.k} lang={lang} sizes="(min-width: 1024px) 22vw, 45vw" widths={[480, 768]} decorative /></span>
+                <span class="g2__label display">{L(c.label[0])}<br /><em>{L(c.label[1])}</em></span>
+                <span class="g2__go" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div class="g2__copy">
+          <h2 class="display g2__h" data-reveal-group>
+            <span class="mask"><span>{lang === 'en' ? 'Built with' : 'Gebou met'}</span></span>
+            <span class="mask it"><span style="--d:.09s">{lang === 'en' ? 'purpose' : 'doel'}</span></span>
+          </h2>
+          <p class="g2__p" data-reveal style="--d:.2s">
+            {lang === 'en'
+              ? 'From fishing-village proportions in Paternoster to a 40 000-seat stadium in Phokeng — every building shaped by its place, its people and its budget.'
+              : 'Van vissersdorp-verhoudings in Paternoster tot ’n stadion met 40 000 sitplekke in Phokeng — elke gebou gevorm deur sy plek, sy mense en sy begroting.'}
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================= GROUP 3 — the practice ================= -->
+    <div class="stage__group g3" data-group="3">
+      <div class="g3__inner">
+        <div class="g3__left">
+          <span class="g3__rule" aria-hidden="true"></span>
+          <h2 class="display g3__h" data-reveal-group>
+            {lang === 'en' ? (
+              <><span class="mask"><span>Where the Atlantic</span></span><span class="mask"><span style="--d:.09s">meets the</span></span><span class="mask it"><span style="--d:.18s">drawing board</span></span></>
+            ) : (
+              <><span class="mask"><span>Waar die see</span></span><span class="mask"><span style="--d:.09s">die tekenbord</span></span><span class="mask it"><span style="--d:.18s">ontmoet</span></span></>
+            )}
+          </h2>
+        </div>
+        <div class="g3__right" data-reveal style="--d:.2s">
+          <p>
+            {lang === 'en'
+              ? `Roon Architects is a one-person practice in Bek Bay, Paternoster, backed by the ${business.consortium} in Pretoria and Rustenburg, where Alvin is co-director. You work with one architect who knows your project personally — with the depth of a larger team when the work calls for it.`
+              : `Roon Argitekte is ’n eenmanpraktyk in Bekbaai, Paternoster, gesteun deur die ${business.consortium} in Pretoria en Rustenburg, waar Alvin mededirekteur is. U werk met een argitek wat u projek persoonlik ken — met die diepte van ’n groter span wanneer die werk dit vra.`}
+          </p>
+          <a class="link-arrow label label-strong g3__link" href={href('about', lang)}>
+            {lang === 'en' ? 'Meet Alvin Roon' : 'Ontmoet Alvin Roon'} <Icon name="arrow" />
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- caption naming the photograph on screen -->
+    <div class="stage__rail">
+      <ul class="stage__captions label" aria-hidden="true">
+        {frames.map((f, i) => <li data-caption class:list={{ 'is-active': i === 0 }}>{L(f.caption)}</li>)}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ============ shared ============ */
+  .stage { position: relative; background: var(--color-ink); }
+  .stage__view { position: relative; overflow: hidden; }
+  .stage__film { position: absolute; inset: 0; transform-origin: 50% 40%; will-change: transform, filter; }
+  .stage__frame { position: absolute; inset: 0; will-change: opacity, transform; }
+  .stage__frame :global(picture), .stage__frame :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .stage__scrim { position: absolute; inset: 0; pointer-events: none; }
+  .s1 { background: linear-gradient(90deg, rgb(6 12 16 / 0.88) 0%, rgb(6 12 16 / 0.55) 38%, rgb(6 12 16 / 0.1) 70%), linear-gradient(0deg, rgb(6 12 16 / 0.6), rgb(6 12 16 / 0) 40%); }
+  .s2 { background: radial-gradient(70% 60% at 50% 78%, rgb(6 12 16 / 0.88) 0%, rgb(6 12 16 / 0.4) 60%, rgb(6 12 16 / 0.15) 100%); }
+  .s3 { background: linear-gradient(180deg, rgb(6 12 16 / 0.1) 30%, rgb(6 12 16 / 0.82) 72%, rgb(6 12 16 / 0.92) 100%); }
+
+  .stage__group { position: relative; z-index: 2; }
+  .g1__inner, .g2__inner, .g3__inner {
+    position: relative;
+    max-width: 105rem;
+    margin: 0 auto;
+    padding-inline: clamp(1.25rem, 5vw, 6rem);
+  }
+
+  /* ============ group 1 ============ */
+  .g1__inner { min-height: 100svh; display: flex; flex-direction: column; justify-content: space-between; padding-top: clamp(5.5rem, 13vh, 9.5rem); padding-bottom: clamp(1.5rem, 5vh, 4rem); }
+  .g1__h { font-size: clamp(2.8rem, min(8.4vw, 11.5vh), 9.2rem); line-height: 0.92; text-shadow: 0 4px 30px rgb(0 0 0 / 0.25); }
+  .g1__h .mask:nth-child(3) { padding-left: 1.2em; }
+  .g1__eyebrow { display: block; margin-bottom: 1.25rem; font-size: 0.72rem; line-height: 1.4; text-shadow: none; color: rgb(255 255 255 / 0.85); }
+  .g1__foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; margin-top: 2rem; }
+  .g1__copy { max-width: 28rem; }
+  .g1__copy p { font-size: clamp(0.98rem, 1.2vw, 1.1rem); color: rgb(255 255 255 / 0.85); }
+  .g1__btns { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem; }
+  .g1__wa { padding-right: 0.6rem; }
+  .g1__wa-ring { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgb(255 255 255 / 0.18); }
+
+  .g1__card { flex: none; width: 27rem; border-radius: 44px; padding: 2rem 2.25rem 1.75rem; }
+  .g1__card-top { display: flex; justify-content: space-between; align-items: flex-start; }
+  .g1__card-k { font-size: 1rem; line-height: 1.35; color: rgb(255 255 255 / 0.88); }
+  .g1__card-v { font-size: 4.2rem; line-height: 0.8; }
+  .g1__track { position: relative; height: 5px; margin-top: 1.4rem; border-radius: 999px; background: rgb(255 255 255 / 0.16); }
+  .g1__track-fill { position: absolute; inset: 0; border-radius: 999px; background: var(--color-red-ink); box-shadow: 0 0 14px rgb(236 102 80 / 0.7); transform-origin: left; transform: scaleX(1); transition: transform 1.8s var(--ease-silk) 0.5s; }
+  :global(.js) .g1__card:not(:global(.is-in)) .g1__track-fill { transform: scaleX(0); }
+  .g1__track-dot { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--color-ink); border: 2px solid #fff; }
+  .g1__track-cap { margin-top: 0.85rem; font-size: 0.62rem; color: rgb(255 255 255 / 0.6); }
+  .g1__rule { height: 1px; margin: 1.25rem 0; background: rgb(255 255 255 / 0.14); }
+  .g1__reads { display: flex; }
+  .g1__reads > div { flex: 1; display: flex; flex-direction: column-reverse; justify-content: flex-end; }
+  .g1__reads > div + div { padding-left: 1.1rem; border-left: 1px solid rgb(255 255 255 / 0.14); margin-left: 1.1rem; }
+  .g1__reads dd { font-size: 1.45rem; line-height: 1; white-space: nowrap; }
+  .g1__reads dt { margin-top: 0.45rem; font-size: 0.58rem; color: rgb(255 255 255 / 0.6); }
+  .g1__cue { position: absolute; left: 50%; bottom: 1.5rem; translate: -50% 0; display: none; flex-direction: column; align-items: center; gap: 0.6rem; color: rgb(255 255 255 / 0.7); }
+  .g1__cue span { width: 1px; height: 36px; background: linear-gradient(rgb(255 255 255 / 0.8), transparent); animation: cue 2s var(--ease-silk) infinite; transform-origin: top; }
+  @keyframes cue { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(1); opacity: 0; } }
+
+  /* ============ group 2 ============ */
+  .g2__inner { min-height: 100svh; padding-top: clamp(6rem, 13vh, 8rem); padding-bottom: 3rem; }
+  .g2__cards { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+  .g2__card { position: relative; }
+  .g2__link { position: relative; display: block; aspect-ratio: 255 / 215; border-radius: 34px; overflow: hidden; isolation: isolate; }
+  .g2__link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; border: 1px solid rgb(255 255 255 / 0.3); pointer-events: none; }
+  .g2__art :global(img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 0.9s var(--ease-silk); }
+  .g2__art::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(150deg, rgb(6 12 16 / 0.82) 0%, rgb(6 12 16 / 0.3) 55%, rgb(6 12 16 / 0.05) 100%); }
+  .g2__link:hover .g2__art :global(img) { transform: scale(1.06); }
+  .g2__label { position: absolute; left: 1.25rem; top: 1.4rem; font-size: clamp(1.15rem, 1.6vw, 1.6rem); line-height: 1; }
+  .g2__go {
+    position: absolute; right: 0.9rem; top: 0.9rem; display: grid; place-items: center;
+    width: clamp(2.6rem, 3.6vw, 3.8rem); aspect-ratio: 1; border-radius: 50%;
+    background: rgb(255 255 255 / 0.22); border: 1px solid rgb(255 255 255 / 0.4);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    transition: background-color 0.3s, transform 0.4s var(--ease-silk);
+  }
+  .g2__link:hover .g2__go { background: var(--color-red); border-color: var(--color-red); transform: rotate(-45deg); }
+  .g2__copy { margin-top: 2rem; text-align: center; }
+  .g2__h { font-size: clamp(2.8rem, min(7vw, 11vh), 6.8rem); }
+  .g2__h .mask { display: inline-block; margin-inline: 0.12em; }
+  .g2__p { max-width: 40rem; margin: 1.25rem auto 0; font-size: clamp(1rem, 1.5vw, 1.3rem); line-height: 1.5; color: rgb(255 255 255 / 0.86); }
+
+  /* ============ group 3 ============ */
+  .g3__inner { min-height: 100svh; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 2rem 4rem; padding-top: 6rem; padding-bottom: clamp(3rem, 12vh, 7rem); }
+  .g3__left { flex: 1 1 26rem; }
+  .g3__rule { display: block; width: 56px; height: 2px; background: var(--color-red-ink); margin-bottom: 1.5rem; }
+  .g3__h { font-size: clamp(2.6rem, min(5.6vw, 9vh), 5.6rem); }
+  .g3__right { flex: 0 1 30rem; }
+  .g3__right p { color: rgb(255 255 255 / 0.8); line-height: 1.75; }
+  .g3__link { margin-top: 1.5rem; min-height: 44px; color: #fff; }
+
+  /* ============ rail ============ */
+  .stage__rail { display: none; }
+
+  /* ============ fallback (no JS / reduced motion) ============ */
+  :global(html:not(.stage-on)) .stage__film { position: absolute; }
+  :global(html:not(.stage-on)) .stage__frame:not(:first-child) { display: none; }
+  :global(html:not(.stage-on)) .s1 { background: rgb(6 12 16 / 0.72); }
+  :global(html:not(.stage-on)) .s2, :global(html:not(.stage-on)) .s3 { display: none; }
+  :global(html:not(.stage-on)) .g2__inner, :global(html:not(.stage-on)) .g3__inner { min-height: auto; }
+
+  /* ============ pinned (JS on, motion allowed) ============ */
+  :global(html.stage-on) .stage { height: 560vh; }
+  :global(html.stage-on) .stage__view { position: sticky; top: 0; height: 100svh; }
+  :global(html.stage-on) .stage__group { position: absolute; inset: 0; will-change: transform; }
+  :global(html.stage-on) .g2 { transform: translate3d(0, 105vh, 0); }
+  :global(html.stage-on) .g3 { transform: translate3d(0, 140vh, 0); }
+  :global(html.stage-on) .g2__card { opacity: 0; }
+  @media (min-height: 820px) and (min-width: 1024px) { :global(html.stage-on) .g1__cue { display: flex; } }
+
+  @media (min-width: 1024px) {
+    :global(html.stage-on) .g2__inner, :global(html.stage-on) .g1__inner, :global(html.stage-on) .g3__inner { padding-right: clamp(6rem, 8vw, 9rem); }
+    /* Marlin's composition: four tiles at the corners of a box, title centred under them. */
+    :global(html.stage-on) .g2__inner { padding-top: 0; }
+    :global(html.stage-on) .g2__cards { display: block; position: absolute; inset: 0 clamp(6rem, 8vw, 9rem) 0 clamp(1.25rem, 5vw, 6rem); }
+    :global(html.stage-on) .g2__card { position: absolute; width: min(32vh, 19vw); }
+    :global(html.stage-on) .c1 { left: 0; top: 13vh; }
+    :global(html.stage-on) .c2 { right: 0; top: 13vh; }
+    :global(html.stage-on) .c3 { left: 9%; top: calc(13vh + min(27vh, 16vw) + 2vh); }
+    :global(html.stage-on) .c4 { right: 9%; top: calc(13vh + min(27vh, 16vw) + 2vh); }
+    :global(html.stage-on) .g2__copy { position: absolute; left: 0; right: 0; bottom: 7vh; margin: 0; padding-inline: inherit; }
+    :global(html.stage-on) .stage__rail { display: flex; position: absolute; z-index: 3; right: clamp(1.5rem, 3vw, 3rem); top: 22vh; flex-direction: column; align-items: flex-end; }
+  }
+  @media (min-width: 1024px) and (min-height: 700px) {
+    .g1__card { display: block; }
+  }
+  @media (max-width: 1023px), (max-height: 699px) {
+    .g1__card { display: none; }
+  }
+
+  .stage__captions { text-shadow: 0 1px 10px rgb(0 0 0 / 0.75), 0 0 2px rgb(0 0 0 / 0.5); }
+  /* The caption for the photo on screen sits just under the nav, right-aligned. */
+  .stage__captions { position: absolute; top: calc(5.4rem - 22vh); right: 0; height: 1.4em; text-align: right; color: rgb(255 255 255 / 0.75); }
+  .stage__captions li { position: absolute; right: 0; top: 0; white-space: nowrap; opacity: 0; transform: translateY(6px); transition: opacity 0.5s, transform 0.5s var(--ease-silk); }
+  .stage__captions li:global(.is-active) { opacity: 1; transform: none; }
+
+  @media (max-width: 640px) {
+    /* clear the floating WhatsApp box */
+    .g1__inner, .g3__inner { padding-bottom: 6rem; }
+    .g1__h .mask:nth-child(3) { padding-left: 0.5em; }
+    .g2__link { border-radius: 24px; }
+    .g2__label { left: 0.9rem; top: 1rem; }
+    .g2__go { right: 0.6rem; top: 0.6rem; width: 2.4rem; }
+  }
+</style>

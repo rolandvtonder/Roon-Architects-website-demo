@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Stage from '../components/home/Stage.astro';
+import Disciplines from '../components/home/Disciplines.astro';
+import Featured from '../components/home/Featured.astro';
+import Recognition from '../components/home/Recognition.astro';
+import type { Lang } from '../i18n/routes';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+---
+<Base lang={lang} route="home" ogImage="huis-braak-veranda-sea-view">
+  <Stage lang={lang} />
+  <Disciplines lang={lang} />
+  <Featured lang={lang} />
+  <Recognition lang={lang} />
+</Base>

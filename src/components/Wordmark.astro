@@ -1,0 +1,29 @@
+---
+/**
+ * ROON in condensed serif over a wide-grotesque byline, with Alvin's
+ * self-portrait as the signature mark.
+ */
+import { Image } from 'astro:assets';
+import mark from '../assets/brand/alvin-mark.jpg';
+interface Props { size?: 'sm' | 'lg'; withMark?: boolean; }
+const { size = 'sm', withMark = true } = Astro.props;
+---
+<span class:list={['wordmark', size]}>
+  {withMark && (
+    <Image src={mark} alt="" width={size === 'lg' ? 112 : 72} height={size === 'lg' ? 112 : 72} class="wordmark__mark" loading="eager" />
+  )}
+  <span class="wordmark__text">
+    <span class="wordmark__name">Roon</span>
+    <span class="wordmark__by">Argitekte · Architects</span>
+  </span>
+</span>
+<style>
+  .wordmark { display: inline-flex; align-items: center; gap: 0.7rem; color: inherit; }
+  .wordmark__mark { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.6); }
+  .lg .wordmark__mark { width: 56px; height: 56px; }
+  .wordmark__text { display: flex; flex-direction: column; line-height: 1; }
+  .wordmark__name { font-family: var(--font-serif); text-transform: uppercase; font-size: 1.6rem; letter-spacing: 0.08em; line-height: 0.85; }
+  .lg .wordmark__name { font-size: 2.4rem; }
+  .wordmark__by { font-family: var(--font-wide); font-variation-settings: 'wdth' 125, 'wght' 450; font-size: 0.55rem; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.8; margin-top: 0.3rem; }
+  .lg .wordmark__by { font-size: 0.65rem; }
+</style>

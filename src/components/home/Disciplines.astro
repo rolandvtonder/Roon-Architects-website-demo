@@ -1,0 +1,93 @@
+---
+/**
+ * Three disciplines (UPDRAFT's fleet): three tall panels slide in from the
+ * right one after another, each showing its own third of ONE photograph of
+ * Paternoster — one picture, three doors. Hover or focus a panel and it
+ * crossfades to its own work. On phones the panels stack and each shows its
+ * own photo, since a one-column slice would just be a sliver.
+ */
+import Img from '../Img.astro';
+import Icon from '../Icon.astro';
+import type { ImageKey } from '../../data/images';
+import { byCategory, type Category } from '../../data/projects';
+import { href, type Lang, type RouteKey, type T } from '../../i18n/routes';
+interface Props { lang: Lang; }
+const { lang } = Astro.props;
+
+const panels: { cat: Category; route: RouteKey; name: [T, T]; own: ImageKey; tint: string; places: T }[] = [
+  { cat: 'residential', route: 'residential', name: [{ en: 'Houses', af: 'Huise' }, { en: '& villages', af: '& dorpe' }], own: 'huis-braak-exterior', tint: '#1b4656', places: { en: 'Paternoster · Stellenbosch · Pretoria', af: 'Paternoster · Stellenbosch · Pretoria' } },
+  { cat: 'sports', route: 'sports', name: [{ en: 'Sports', af: 'Sport' }, { en: '& leisure', af: '& ontspanning' }], own: 'royal-bafokeng-bowl', tint: '#3a86a3', places: { en: 'Phokeng, North West', af: 'Phokeng, Noordwes' } },
+  { cat: 'commercial', route: 'commercial', name: [{ en: 'Commerce', af: 'Handel' }, { en: '& institutions', af: '& instellings' }], own: 'paternoster-brewery-exterior', tint: '#c23a28', places: { en: 'Paternoster · Jacobsbaai · Pretoria', af: 'Paternoster · Jacobsbaai · Pretoria' } },
+];
+const stats = panels.map((p) => {
+  const list = byCategory(p.cat);
+  const years = list.flatMap((x) => x.year.match(/\d{4}/g)!.map(Number));
+  return { count: list.length, from: Math.min(...years), to: Math.max(...years) };
+});
+---
+<section class="disc" aria-labelledby="disc-h">
+  <header class="disc__head">
+    <p class="label disc__eyebrow">{lang === 'en' ? 'The work' : 'Die werk'}</p>
+    <h2 id="disc-h" class="display disc__h">{lang === 'en' ? <>Three ways <em>of building</em></> : <>Drie maniere <em>van bou</em></>}</h2>
+  </header>
+  <div class="disc__grid" data-panels>
+    {panels.map((p, i) => (
+      <a href={href(p.route, lang)} class="disc__panel" style={`--i:${i};background:${p.tint}`}>
+        <span class="disc__slice" aria-hidden="true">
+          <Img k="paternoster-village-fynbos" lang={lang} sizes="100vw" decorative />
+        </span>
+        <span class="disc__own" aria-hidden="true">
+          <Img k={p.own} lang={lang} sizes="(min-width: 768px) 34vw, 100vw" widths={[768, 1080, 1440]} decorative />
+        </span>
+        <span class="disc__shade" aria-hidden="true"></span>
+        <span class="disc__copy">
+          <span class="display disc__name"><span>{p.name[0][lang]}</span><em>{p.name[1][lang]}</em></span>
+          <span class="disc__specs">
+            <span><span class="label disc__k">{lang === 'en' ? 'Projects shown' : 'Projekte gewys'}</span><span class="disc__v">{stats[i].count}</span></span>
+            <span><span class="label disc__k">{lang === 'en' ? 'Years' : 'Jare'}</span><span class="disc__v">{stats[i].from === stats[i].to ? stats[i].from : `${stats[i].from} – ${stats[i].to}`}</span></span>
+            <span><span class="label disc__k">{lang === 'en' ? 'Places' : 'Plekke'}</span><span class="disc__v">{p.places[lang]}</span></span>
+          </span>
+          <span class="disc__go label label-strong">{lang === 'en' ? 'Explore' : 'Verken'} <Icon name="arrow" /></span>
+        </span>
+      </a>
+    ))}
+  </div>
+</section>
+<style>
+  .disc { position: relative; background: var(--color-ink); }
+  .disc__head { max-width: 105rem; margin: 0 auto; padding: clamp(4rem, 10vw, 8rem) clamp(1.25rem, 5vw, 6rem) clamp(2rem, 4vw, 3rem); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 3rem; }
+  .disc__eyebrow { color: var(--color-red-ink); }
+  .disc__h { font-size: clamp(2.6rem, 6vw, 5.6rem); }
+  .disc__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; height: 100svh; min-height: 640px; overflow: hidden; }
+  .disc__panel {
+    position: relative; overflow: hidden; display: block; color: #fff;
+    transition: transform 1.1s var(--ease-wipe);
+    transition-delay: calc(0.12s + var(--i) * 0.16s);
+  }
+  :global(.js) .disc__grid:not(:global(.is-shown)) .disc__panel { transform: translateX(calc(100% + 100vw)); }
+  /* One slice of the shared photograph: three panels wide, shifted per panel. */
+  .disc__slice { position: absolute; top: 0; height: 100%; width: calc(300% + 6px); left: calc(var(--i) * (-100% - 3px)); }
+  .disc__slice :global(img), .disc__own :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .disc__own { position: absolute; inset: 0; opacity: 0; transition: opacity 0.7s var(--ease-silk), transform 1.2s var(--ease-silk); transform: scale(1.06); }
+  .disc__panel:hover .disc__own, .disc__panel:focus-visible .disc__own { opacity: 1; transform: none; }
+  .disc__shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(6 12 16 / 0.7) 0%, rgb(6 12 16 / 0.15) 40%, rgb(6 12 16 / 0.2) 60%, rgb(6 12 16 / 0.85) 100%); }
+  .disc__copy { position: relative; display: flex; flex-direction: column; height: 100%; padding: clamp(1.5rem, 2.5vw, 2.5rem); }
+  .disc__name { display: flex; flex-direction: column; font-size: clamp(2.2rem, 3.5vw, 3.8rem); }
+  .disc__specs { display: grid; gap: 0.9rem; margin-top: auto; opacity: 0; transition: opacity 0.7s 1.4s; }
+  :global(.is-shown) .disc__specs { opacity: 1; }
+  :global(html:not(.js)) .disc__specs { opacity: 1; }
+  .disc__k { display: block; color: rgb(255 255 255 / 0.65); }
+  .disc__v { display: block; font-family: var(--font-serif); font-size: 1.25rem; line-height: 1.25; }
+  .disc__go { display: inline-flex; align-items: center; gap: 0.6rem; margin-top: 1.75rem; min-height: 44px; }
+  .disc__panel:hover .disc__go :global(svg) { transform: translateX(4px); }
+  .disc__go :global(svg) { transition: transform 0.3s var(--ease-silk); }
+  @media (max-width: 767px) {
+    .disc__grid { grid-template-columns: 1fr; height: auto; min-height: 0; }
+    .disc__panel { height: 78svh; min-height: 480px; }
+    .disc__slice { display: none; }
+    .disc__own { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .disc__panel { transition: none; transform: none !important; }
+  }
+</style>
